@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Confirmed | Winzoland</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: Georgia, serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 20%, #55418c, transparent 45%),
+        linear-gradient(160deg, #170e35, #302052 55%, #17102f);
+      overflow: hidden;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, #fff, transparent),
+        radial-gradient(2px 2px at 80% 15%, #ffe8a8, transparent),
+        radial-gradient(2px 2px at 30% 75%, #fff, transparent),
+        radial-gradient(2px 2px at 90% 65%, #fff, transparent),
+        radial-gradient(2px 2px at 55% 45%, #ffe8a8, transparent);
+      background-size: 180px 180px;
+      opacity: .7;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      padding: 42px 26px;
+      text-align: center;
+      border: 1px solid rgba(255, 222, 157, .55);
+      border-radius: 28px;
+      background: rgba(42, 29, 77, .88);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .35);
+    }
+
+    .logo {
+      color: #f8d78e;
+      font-size: 15px;
+      letter-spacing: 4px;
+      margin-bottom: 30px;
+    }
+
+    .icon {
+      width: 100px;
+      height: 100px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 25px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fce5a7, #d9a94d);
+      color: #48316e;
+      font-size: 48px;
+      box-shadow: 0 0 35px rgba(255, 218, 140, .25);
+    }
+
+    h1 {
+      color: #ffe5a8;
+      font-size: 29px;
+      margin-bottom: 15px;
+    }
+
+    .description {
+      color: #e2d8f3;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 30px;
+    }
+
+    .status {
+      font-family: Arial, sans-serif;
+      color: #bcebc9;
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(100deg, #f6d58c, #e8b85f);
+      color: #392451;
+      font-weight: bold;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .footer {
+      color: #a99bbf;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      margin-top: 28px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stars"></div>
+
+  <main class="card">
+    <div class="logo">✦ WINZOLAND ✦</div>
+
+    <div class="icon" id="statusIcon">✉</div>
+
+    <h1 id="heading">Verifying Email...</h1>
+
+    <p class="description" id="description">
+      Please wait while we confirm your email address.
+    </p>
+
+    <p class="status" id="statusText">
+      ✨ Connecting to the magical world...
+    </p>
+
+    <a href="login.html" class="btn hidden" id="loginButton">
+      Enter Winzoland ✨
+    </a>
+
+    <a href="index.html" class="btn hidden" id="homeButton">
+      Back to Home
+    </a>
+
+    <div class="footer">
+      Your magical journey begins here.
+      <br><br>
+      © 2026 Winzoland
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://fzwevsuhmzryxqgsblfx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const heading = document.getElementById("heading");
+    const description = document.getElementById("description");
+    const statusText = document.getElementById("statusText");
+    const statusIcon = document.getElementById("statusIcon");
+    const loginButton = document.getElementById("loginButton");
+    const homeButton = document.getElementById("homeButton");
+
+    async function verifyEmail() {
+      const params = new URLSearchParams(
+        window.location.hash.substring(1)
+      );
+
+      const error = params.get("error");
+      const errorCode = params.get("error_code");
+
+      if (error) {
+        showError(errorCode);
+        return;
+      }
+
+      try {
+        // Supabase JS handles the confirmation callback
+        const { data, error: sessionError } =
+          await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (data.session) {
+          showSuccess();
+          return;
+        }
+
+        // Check whether the email confirmation succeeded
+        const { data: userData, error: userError } =
+          await db.auth.getUser();
+
+        if (!userError && userData.user &&
+            userData.user.email_confirmed_at) {
+          showSuccess();
+        } else {
+          showError("verification_incomplete");
+        }
+
+      } catch (err) {
+        showError("verification_failed");
+      }
+    }
+
+    function showSuccess() {
+      statusIcon.textContent = "✓";
+      heading.textContent = "Email Confirmed!";
+      description.textContent =
+        "Your email has been successfully verified. Welcome to Winzoland! Your magical journey is ready to begin.";
+      statusText.textContent = "✦ Your account is verified ✦";
+      loginButton.classList.remove("hidden");
+    }
+
+    function showError(code) {
+      statusIcon.textContent = "!";
+      heading.textContent = "Verification Failed";
+      description.textContent =
+        "We couldn't verify your email. Your confirmation link may have expired or already been used.";
+      statusText.textContent =
+        "Please request a new confirmation email and try again.";
+      homeButton.classList.remove("hidden");
+    }
+
+    verifyEmail();
+  </script>
+</body>
+</html>
