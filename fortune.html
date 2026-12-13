@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eee5ff">
+<title>Fortune | Winzoland</title>
+
+<style>
+:root{
+--purple:#8170b5;--deep:#665493;--ink:#554875;
+--muted:#887da5;--line:#fff;--shadow:0 12px 30px #7967a51c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+min-height:100vh;padding-bottom:100px;color:var(--ink);
+font-family:Georgia,'Noto Serif Thai',serif;
+background:
+radial-gradient(ellipse at 12% 8%,#fff7e9 0,transparent 27%),
+radial-gradient(ellipse at 90% 22%,#f9ddeb 0,transparent 28%),
+radial-gradient(ellipse at 8% 62%,#d9edff 0,transparent 30%),
+linear-gradient(145deg,#e9defb,#e4edff 48%,#fce8f1);
+background-attachment:fixed;overflow-x:hidden;
+}
+.header{
+max-width:600px;margin:auto;padding:17px 20px 8px;
+display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font:700 14px Arial,sans-serif;letter-spacing:3px;color:#7766a8}
+.profile{
+width:42px;height:42px;border:2px solid #fff;border-radius:50%;
+display:grid;place-items:center;
+background:linear-gradient(145deg,#fff1c8,#f4d8ed);
+font-size:21px;
+}
+.container{max-width:560px;margin:auto;padding:10px 18px 25px}
+.hero{text-align:center;padding:20px 10px 25px}
+.eyebrow{font:700 10px Arial,sans-serif;letter-spacing:3px;color:#9b83b9}
+.hero h1{font-size:32px;margin:9px 0;color:#7664a4;text-shadow:0 2px #fff}
+.subtitle{font:13px/1.9 Arial,sans-serif;color:#887da5}
+.hero-orbit{font-size:26px;margin-top:12px}
+.section{
+border:2px solid #ffffffd9;border-radius:25px;
+padding:22px 18px;margin-bottom:17px;
+background:#ffffffa8;box-shadow:var(--shadow);
+backdrop-filter:blur(12px);
+}
+.wheel-section{background:linear-gradient(140deg,#f1eaffdd,#eaf5ffdd)}
+.section-head{text-align:center;margin-bottom:14px}
+.section-icon{font-size:34px;margin-bottom:7px}
+h2{font-size:21px;color:#7866a6;margin-bottom:7px}
+.section p{font:13px/1.9 Arial,sans-serif;color:#887da5}
+.wheel-wrap{
+width:250px;height:250px;margin:22px auto 12px;
+position:relative;display:grid;place-items:center;
+}
+.wheel{
+width:230px;height:230px;border-radius:50%;
+border:7px solid #fff;
+box-shadow:0 8px 24px #72619b33,inset 0 0 0 2px #d8c8f4;
+background:repeating-conic-gradient(
+from -4deg,
+#bba9e5 0deg 9deg,
+#e9dff9 9deg 18deg,
+#f6dbe9 18deg 27deg,
+#d8eafa 27deg 36deg
+);
+position:relative;display:grid;place-items:center;
+transition:transform 5s cubic-bezier(.12,.72,.12,1);
+}
+.wheel:before{
+content:'✦';position:absolute;inset:13px;
+border:2px dashed #ffffffd9;border-radius:50%;
+display:grid;place-items:center;color:#fff;
+font-size:38px;text-shadow:0 2px 8px #7865a6;
+}
+.wheel-center{
+position:absolute;width:78px;height:78px;border-radius:50%;
+background:linear-gradient(145deg,#fff8dc,#f5dced);
+border:5px solid white;box-shadow:0 3px 12px #6d5b9133;
+display:grid;place-items:center;font-size:28px;z-index:2;
+}
+.pointer{
+position:absolute;top:-2px;left:50%;
+transform:translateX(-50%);z-index:3;
+color:#8c75b7;font-size:29px;text-shadow:0 2px white;
+}
+.wheel-note{text-align:center;font:11px Arial,sans-serif;color:#9a8eb3}
+.btn{
+border:1px solid #fff;border-radius:999px;
+padding:14px 25px;margin-top:18px;
+background:linear-gradient(100deg,#d8c8f4,#f4d8eb 55%,#d8eafa);
+box-shadow:0 5px 13px #8775ad25;color:#66558f;
+font:700 14px Arial,sans-serif;cursor:pointer;
+transition:.2s;
+}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.6;cursor:default}
+.result{
+display:none;margin:20px auto 0;padding:19px 17px;
+border:1px solid #fff;border-radius:19px;
+background:linear-gradient(135deg,#f4edff,#fff5f8);
+max-width:420px;box-shadow:inset 0 0 0 1px #e9def7;
+}
+.result.show{display:block;animation:pop .35s ease}
+.card-name{
+font:700 21px Georgia,serif;color:#7864a8;
+margin-bottom:12px;
+}
+.card-meaning{font:14px/2 Arial,sans-serif;color:#6f628d}
+.daily-lock{font:12px Arial,sans-serif;color:#9a8eb3;margin-top:12px}
+@keyframes pop{
+from{opacity:0;transform:translateY(8px) scale(.97)}
+to{opacity:1;transform:none}
+}
+.disclaimer{
+text-align:center;color:#9b90b1;
+font:10px/1.8 Arial,sans-serif;margin:22px 8px 8px;
+}
+.nav{
+position:fixed;bottom:0;left:0;right:0;z-index:10;
+display:flex;justify-content:space-around;align-items:center;
+padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+background:#ffffffed;border-top:1px solid #fff;
+box-shadow:0 -5px 20px #8876a51c;backdrop-filter:blur(15px);
+}
+.nav a{
+min-width:48px;text-decoration:none;text-align:center;
+color:#9b91b1;font:10px Arial,sans-serif;
+}
+.nav a img{
+width:27px;height:27px;object-fit:contain;
+display:block;margin:0 auto 3px;border-radius:8px;
+}
+.nav a.active{color:#806db0;font-weight:bold}
+.nav a.active img{filter:drop-shadow(0 2px 3px #8875b344)}
+@media(max-width:360px){
+.wheel-wrap{transform:scale(.92);margin-top:12px;margin-bottom:0}
+.section{padding:18px 14px}
+.hero h1{font-size:29px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<div class="logo">✦ WINZOLAND ✦</div>
+<div class="profile">🔮</div>
+</header>
+
+<main class="container">
+
+<section class="hero">
+<div class="eyebrow">A LITTLE MAGIC FOR YOU</div>
+<h1>Fortune Garden</h1>
+<p class="subtitle">
+วันนี้จักรวาลมีข้อความอะไรฝากคุณนะ?
+<br>หมุนวงล้อเพื่อเปิดไพ่ประจำวัน
+</p>
+<div class="hero-orbit">☾　✦　🪐　✧　⭐</div>
+</section>
+
+<section class="section wheel-section">
+
+<div class="section-head">
+<div class="section-icon">🔮</div>
+<h2>78 Tarot Wheel</h2>
+<p>หมุนวงล้อเพื่อสุ่มไพ่ทาโรต์ประจำวัน<br>
+ปล่อยให้จักรวาลเลือกไพ่ให้คุณ</p>
+</div>
+
+<div class="wheel-wrap">
+<div class="pointer">▼</div>
+<div class="wheel" id="wheel"></div>
+<div class="wheel-center">✦</div>
+</div>
+
+<div class="wheel-note">78 CARDS · ONE DAILY DRAW</div>
+
+<div style="text-align:center">
+<button class="btn" id="spinBtn" onclick="spinTarot()">
+Spin the Universe ✨
+</button>
+<div class="daily-lock" id="tarotLock"></div>
+</div>
+
+<div class="result" id="tarotResult">
+<div class="card-name" id="tarotName"></div>
+<p class="card-meaning" id="tarotMeaning"></p>
+</div>
+
+</section>
+
+<p class="disclaimer">
+✦ For fun, inspiration and self-reflection.<br>
+Your future is yours to create. ✦
+</p>
+
+</main>
+
+<nav class="nav">
+<a href="index.html"><img src="icon-home.jpg" alt="">Home</a>
+<a class="active" href="fortune.html"><img src="icon-fortune.jpg" alt="">Fortune</a>
+<a href="meet.html"><img src="icon-meet.jpg" alt="">Meet</a>
+<a href="chat.html"><img src="icon-chat.jpg" alt="">Chat</a>
+<a href="profile.html"><img src="icon-profile.jpg" alt="">Profile</a>
+</nav>
+
+<script>
+const tarotDeck = [
+["The Fool","การเริ่มต้นใหม่กำลังรอคุณอยู่ อย่ากลัวที่จะลองสิ่งที่ไม่เคยทำ เปิดใจให้กับโอกาสใหม่ ๆ"],
+["The Magician","คุณมีความสามารถมากกว่าที่คิด ใช้สิ่งที่มีอยู่ให้เต็มที่ วันนี้เหมาะกับการลงมือทำ"],
+["The High Priestess","ลองฟังเสียงหัวใจและสัญชาตญาณของตัวเอง บางคำตอบอาจอยู่ในใจคุณอยู่แล้ว"],
+["The Empress","ช่วงเวลาแห่งความสุขและความอุดมสมบูรณ์ ดูแลตัวเองและเปิดรับความรักรอบตัว"],
+["The Emperor","ถึงเวลาจัดระเบียบชีวิตและวางแผนให้ชัดเจน ความมั่นคงจะเกิดจากการตัดสินใจของคุณ"],
+["The Hierophant","คำแนะนำจากคนมีประสบการณ์อาจเป็นประโยชน์ อย่าปิดกั้นตัวเองจากการเรียนรู้"],
+["The Lovers","ความสัมพันธ์และการตัดสินใจสำคัญกำลังเข้ามา เลือกสิ่งที่ตรงกับหัวใจและคุณค่าของตัวเอง"],
+["The Chariot","อย่าหยุดเดินเพียงเพราะมีอุปสรรค ความมุ่งมั่นจะพาคุณเข้าใกล้เป้าหมาย"],
+["Strength","ความอ่อนโยนก็เป็นพลังอย่างหนึ่ง ใจเย็นและเชื่อมั่นในตัวเอง คุณผ่านเรื่องยากได้"],
+["The Hermit","ลองใช้เวลาอยู่กับตัวเองเพื่อทบทวนสิ่งที่ต้องการ คำตอบบางอย่างต้องค้นหาจากข้างใน"],
+["Wheel of Fortune","การเปลี่ยนแปลงกำลังเกิดขึ้น เปิดใจรับโอกาสใหม่และพร้อมปรับตัวไปกับสถานการณ์"],
+["Justice","ความยุติธรรมและความจริงจะมีความสำคัญ ตัดสินใจด้วยเหตุผลและรับผิดชอบต่อสิ่งที่เลือก"],
+["The Hanged Man","บางเรื่องอาจต้องรออีกนิด ลองเปลี่ยนมุมมองก่อนตัดสินใจเดินหน้าต่อ"],
+["Death","การสิ้นสุดบางอย่างเปิดทางให้การเริ่มต้นใหม่ อย่ายึดติดกับสิ่งที่หมดเวลาแล้ว"],
+["Temperance","รักษาความสมดุลและอย่าเร่งรีบ ค่อย ๆ จัดการทุกอย่างทีละขั้นตอน"],
+["The Devil","ระวังสิ่งที่ทำให้คุณรู้สึกติดอยู่กับที่ กลับมาทบทวนว่าอะไรควรปล่อยวาง"],
+["The Tower","อาจมีเรื่องที่ทำให้ต้องเปลี่ยนแผน ใช้สติรับมือและสร้างพื้นฐานใหม่ให้มั่นคง"],
+["The Star","ความหวังและกำลังใจกลับมาอีกครั้ง อย่าหมดศรัทธาในสิ่งที่คุณกำลังพยายามทำ"],
+["The Moon","อย่าเพิ่งด่วนสรุปเมื่อข้อมูลยังไม่ชัดเจน ให้เวลาตัวเองตรวจสอบความรู้สึกและข้อเท็จจริง"],
+["The Sun","พลังบวกและความสำเร็จกำลังส่องสว่าง ชื่นชมตัวเองและมีความสุขกับสิ่งดี ๆ ตรงหน้า"],
+["Judgement","ถึงเวลาทบทวนอดีตและตัดสินใจครั้งสำคัญ เรียนรู้จากสิ่งที่ผ่านมาแล้วก้าวต่อไป"],
+["The World","คุณกำลังเข้าใกล้ความสำเร็จหรือการปิดฉากที่สมบูรณ์ ภูมิใจในเส้นทางที่ผ่านมาได้เลย"],
+
+["Ace of Wands","โอกาสใหม่และแรงบันดาลใจกำลังมา เหมาะกับการเริ่มต้นสิ่งที่คุณตื่นเต้น"],
+["Two of Wands","มองภาพอนาคตให้ไกลขึ้น วางแผนให้ดีแล้วเลือกเส้นทางที่ต้องการ"],
+["Three of Wands","สิ่งที่คุณลงมือทำเริ่มมีโอกาสเติบโต อดทนและมองหาโอกาสที่กว้างกว่าเดิม"],
+["Four of Wands","มีเรื่องให้ยินดีหรือฉลองเล็ก ๆ ใช้เวลากับคนที่ทำให้คุณรู้สึกอบอุ่น"],
+["Five of Wands","อาจมีความเห็นไม่ตรงกัน อย่าเสียพลังกับการแข่งขันที่ไม่จำเป็น"],
+["Six of Wands","ความพยายามของคุณมีโอกาสได้รับการยอมรับ เชื่อมั่นในความสามารถของตัวเอง"],
+["Seven of Wands","ยืนหยัดในสิ่งที่เชื่อ แต่เลือกต่อสู้เฉพาะเรื่องที่สำคัญจริง ๆ"],
+["Eight of Wands","สถานการณ์อาจเดินหน้าอย่างรวดเร็ว เตรียมพร้อมรับข่าวสารและโอกาสใหม่"],
+["Nine of Wands","แม้จะเหนื่อยแต่คุณมาไกลแล้ว พักได้ แต่อย่าเพิ่งหมดกำลังใจ"],
+["Ten of Wands","คุณอาจแบกรับหลายอย่างเกินไป ลองแบ่งงานและลดภาระที่ไม่จำเป็น"],
+["Page of Wands","ข่าวดีหรือไอเดียใหม่อาจจุดประกายความตื่นเต้น ลองเปิดใจเรียนรู้"],
+["Knight of Wands","ความกล้าจะพาคุณไปข้างหน้า แต่อย่าลืมคิดให้รอบคอบก่อนลงมือ"],
+["Queen of Wands","เสน่ห์และความมั่นใจของคุณกำลังโดดเด่น กล้าแสดงความสามารถออกมา"],
+["King of Wands","ภาวะผู้นำและวิสัยทัศน์จะช่วยให้คุณก้าวหน้า วางเป้าหมายให้ชัด"],
+
+["Ace of Cups","หัวใจพร้อมเปิดรับความรู้สึกดี ๆ อาจมีจุดเริ่มต้นใหม่ในความรักหรือมิตรภาพ"],
+["Two of Cups","ความสัมพันธ์มีโอกาสพัฒนา การพูดคุยอย่างจริงใจจะช่วยสร้างความเข้าใจ"],
+["Three of Cups","มิตรภาพและการพบปะนำความสุขมาให้ ใช้เวลากับคนที่ทำให้คุณยิ้มได้"],
+["Four of Cups","อย่าจมอยู่กับความผิดหวังจนมองไม่เห็นโอกาสใหม่ ลองเปิดใจอีกครั้ง"],
+["Five of Cups","ยอมรับความเสียใจได้ แต่อย่าลืมว่ายังมีสิ่งดี ๆ เหลืออยู่รอบตัว"],
+["Six of Cups","ความทรงจำเก่า ๆ อาจกลับมา ให้คุณค่ากับอดีตแต่ไม่ลืมใช้ชีวิตในปัจจุบัน"],
+["Seven of Cups","มีตัวเลือกมากมาย อย่ารีบตัดสินใจ ตรวจสอบความจริงก่อนเลือก"],
+["Eight of Cups","บางสิ่งอาจไม่ตอบโจทย์อีกต่อไป ถึงเวลาเดินออกมาเพื่อค้นหาสิ่งที่ดีกว่า"],
+["Nine of Cups","ความปรารถนาบางอย่างมีโอกาสเป็นจริง ชื่นชมความสุขเล็ก ๆ ที่คุณมี"],
+["Ten of Cups","ความอบอุ่นและความเข้าใจกำลังเป็นสิ่งสำคัญ ให้เวลากับคนที่คุณรัก"],
+["Page of Cups","อาจมีข้อความหรือความรู้สึกดี ๆ เข้ามา เปิดใจรับความประทับใจเล็ก ๆ"],
+["Knight of Cups","ความโรแมนติกและความอ่อนโยนกำลังโดดเด่น แสดงความรู้สึกอย่างจริงใจ"],
+["Queen of Cups","ดูแลความรู้สึกของตัวเองและคนรอบข้าง แต่อย่าลืมรักษาขอบเขตของตัวเอง"],
+["King of Cups","ใช้ความเข้าใจและความใจเย็นจัดการสถานการณ์ อย่าปล่อยให้อารมณ์นำทุกอย่าง"],
+
+["Ace of Swords","ความชัดเจนกำลังเกิดขึ้น เหมาะกับการเริ่มต้นและตัดสินใจด้วยเหตุผล"],
+["Two of Swords","คุณอาจกำลังลังเล อย่าหลีกเลี่ยงปัญหา รวบรวมข้อมูลก่อนเลือกทางเดิน"],
+["Three of Swords","บางคำพูดหรือเหตุการณ์อาจทำให้เสียใจ ให้เวลาตัวเองเยียวยาและก้าวต่อไป"],
+["Four of Swords","ถึงเวลาพักใจและพักสมอง อย่าฝืนตัวเองจนเกินกำลัง"],
+["Five of Swords","ระวังความขัดแย้งและคำพูดที่ทำร้ายกัน บางครั้งการถอยคือทางเลือกที่ดีที่สุด"],
+["Six of Swords","คุณกำลังค่อย ๆ ผ่านช่วงเวลาที่ยากไปสู่สิ่งที่สงบกว่าเดิม"],
+["Seven of Swords","ตรวจสอบข้อมูลและระวังเรื่องที่ไม่ชัดเจน อย่าเชื่อทุกอย่างโดยไม่ไตร่ตรอง"],
+["Eight of Swords","ข้อจำกัดบางอย่างอาจมาจากความกลัว ลองมองหาทางเลือกที่คุณยังไม่เคยลอง"],
+["Nine of Swords","อย่าปล่อยให้ความกังวลครอบงำทุกอย่าง พักผ่อนและค่อย ๆ แก้ปัญหาทีละเรื่อง"],
+["Ten of Swords","ช่วงเวลาที่ยากลำบากกำลังผ่านไป การจบลงครั้งนี้อาจเป็นจุดเริ่มต้นใหม่"],
+["Page of Swords","ใช้ความอยากรู้อยากเห็นให้เป็นประโยชน์ ตรวจสอบข้อมูลและเรียนรู้สิ่งใหม่"],
+["Knight of Swords","ลงมืออย่างรวดเร็วได้แต่ต้องมีสติ คิดก่อนพูดและก่อนตัดสินใจ"],
+["Queen of Swords","ชัดเจนกับความต้องการและรักษาขอบเขตของตัวเอง ใช้เหตุผลนำทาง"],
+["King of Swords","การวางแผนและการคิดอย่างเป็นระบบจะช่วยให้คุณตัดสินใจได้ดีขึ้น"],
+
+["Ace of Pentacles","โอกาสด้านงาน เงิน หรือการเริ่มต้นที่มั่นคงกำลังเปิดขึ้น จงคว้าโอกาสที่เหมาะสม"],
+["Two of Pentacles","จัดสมดุลเวลาและค่าใช้จ่ายให้ดี อย่ารับทุกอย่างไว้คนเดียว"],
+["Three of Pentacles","การร่วมมือกับคนอื่นจะช่วยให้งานก้าวหน้า เปิดรับความคิดเห็นและพัฒนาทักษะ"],
+["Four of Pentacles","ระวังการยึดติดกับความมั่นคงมากเกินไป รู้จักเก็บออมและแบ่งปันอย่างพอดี"],
+["Five of Pentacles","ช่วงนี้อาจรู้สึกไม่มั่นคง อย่ากลัวที่จะขอความช่วยเหลือเมื่อจำเป็น"],
+["Six of Pentacles","การให้และการรับควรสมดุล เปิดรับความช่วยเหลือและแบ่งปันตามกำลัง"],
+["Seven of Pentacles","ผลลัพธ์ต้องใช้เวลา ประเมินสิ่งที่ทำอยู่และอดทนกับการเติบโต"],
+["Eight of Pentacles","ความตั้งใจและการฝึกฝนจะพาคุณพัฒนาขึ้น ทำสิ่งเล็ก ๆ ให้ดีอย่างต่อเนื่อง"],
+["Nine of Pentacles","ชื่นชมความสำเร็จที่สร้างด้วยตัวเอง ให้รางวัลตัวเองและเห็นคุณค่าในความพยายาม"],
+["Ten of Pentacles","ความมั่นคงระยะยาวกำลังเป็นประเด็นสำคัญ วางแผนอนาคตอย่างรอบคอบ"],
+["Page of Pentacles","มีโอกาสเรียนรู้หรือเริ่มต้นเรื่องงานและการเงิน ลงทุนกับความรู้ของตัวเอง"],
+["Knight of Pentacles","ความสม่ำเสมอสำคัญกว่าความเร็ว ทำตามแผนและอย่าท้อกับความก้าวหน้าช้า ๆ"],
+["Queen of Pentacles","ดูแลทั้งการเงิน บ้าน และตัวเอง สร้างความมั่นคงโดยไม่ลืมความสุข"],
+["King of Pentacles","การวางแผนและความรับผิดชอบจะช่วยสร้างความสำเร็จระยะยาว"]
+];
+
+function todayKey(){
+return 'winzoland_tarot_' + new Date().toLocaleDateString('en-CA');
+}
+
+function showTarot(index){
+const card=tarotDeck[index];
+if(!card)return;
+
+document.getElementById('tarotName').textContent=card[0];
+document.getElementById('tarotMeaning').textContent=card[1];
+document.getElementById('tarotResult').classList.add('show');
+
+const btn=document.getElementById('spinBtn');
+btn.disabled=true;
+btn.textContent='Your card for today ✨';
+document.getElementById('tarotLock').textContent=
+'กลับมาเปิดไพ่ใบใหม่ได้พรุ่งนี้นะ';
+}
+
+let spinning=false;
+
+function spinTarot(){
+if(spinning)return;
+
+const saved=localStorage.getItem(todayKey());
+
+if(saved!==null){
+showTarot(Number(saved));
+return;
+}
+
+spinning=true;
+
+const btn=document.getElementById('spinBtn');
+const wheel=document.getElementById('wheel');
+
+btn.disabled=true;
+btn.textContent='The universe is choosing…';
+document.getElementById('tarotLock').textContent='The stars are aligning…';
+
+const index=Math.floor(Math.random()*tarotDeck.length);
+const extra=360*7+(index/tarotDeck.length)*360;
+
+wheel.style.transform='rotate('+extra+'deg)';
+
+setTimeout(()=>{
+localStorage.setItem(todayKey(),String(index));
+showTarot(index);
+spinning=false;
+},5100);
+}
+
+// Restore today's card when revisiting the page.
+const existing=localStorage.getItem(todayKey());
+
+if(existing!==null){
+showTarot(Number(existing));
+}
+</script>
+
+</body>
+</html>
