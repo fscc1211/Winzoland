@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#21153f">
+<title>Create Account — Winzoland</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;padding:25px 18px;
+  font-family:'Kanit',sans-serif;color:white;
+  background:radial-gradient(ellipse at top,#59417f,#21153f 65%);
+}
+.container{max-width:430px;margin:auto}
+.back{color:#f6d58b;text-decoration:none;font-size:14px}
+.card{
+  margin:35px auto;padding:26px 22px;
+  border:1px solid #80639f;border-radius:25px;
+  background:rgba(48,32,79,.96);
+  box-shadow:0 10px 40px #150d2c;
+}
+.heading{text-align:center;margin-bottom:25px}
+.logo{font-size:48px}
+h1{color:#f6d58b;font-size:27px}
+.subtitle{color:#c8b9dc;font-size:12px;margin-top:5px}
+label{display:block;color:#f6d58b;font-size:13px;margin:15px 0 6px}
+input{
+  width:100%;padding:13px;border:1px solid #725b91;
+  border-radius:11px;background:#21153f;color:white;
+  font-family:inherit;font-size:14px;outline:none;
+}
+input:focus{border-color:#f6d58b}
+.hint{font-size:11px;color:#bba9d1;margin-top:5px}
+button{
+  font-family:inherit;cursor:pointer;
+}
+.submit{
+  width:100%;margin-top:22px;padding:14px;border:0;
+  border-radius:30px;background:linear-gradient(135deg,#f6dfa9,#d9ae6e);
+  color:#34204e;font-size:15px;font-weight:600;
+}
+.submit:disabled{opacity:.6;cursor:wait}
+.message{font-size:12px;text-align:center;margin-top:15px;line-height:1.7}
+.register{text-align:center;margin-top:22px;color:#c8b9dc;font-size:12px}
+.register a{color:#f6d58b;text-decoration:none}
+.footer{text-align:center;color:#9d8cb7;font-size:10px;margin:25px 0}
+</style>
+</head>
+
+<body>
+<div class="container">
+<a href="index.html" class="back">← Back to Home</a>
+
+<div class="card">
+  <div class="heading">
+    <div class="logo">🏰</div>
+    <h1>Join Winzoland</h1>
+    <p class="subtitle">Create your magical identity ✨</p>
+  </div>
+
+  <form id="registerForm">
+    <label for="nickname">Nickname</label>
+    <input id="nickname" type="text" maxlength="30"
+      placeholder="What should we call you?" required>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email"
+      placeholder="your@email.com" required>
+
+    <label for="birthday">Date of birth</label>
+    <input id="birthday" type="date" required>
+    <p class="hint">Your birthday will not be displayed publicly.</p>
+
+    <label for="password">Password</label>
+    <input id="password" type="password" minlength="8"
+      autocomplete="new-password" placeholder="At least 8 characters" required>
+
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" type="password" minlength="8"
+      autocomplete="new-password" placeholder="Enter password again" required>
+
+    <label style="display:flex;align-items:flex-start;gap:9px;color:#c8b9dc">
+      <input id="agree" type="checkbox" required
+        style="width:17px;height:17px;margin-top:3px;flex-shrink:0">
+      <span>I agree to follow Winzoland's community rules.</span>
+    </label>
+
+    <button class="submit" id="submitBtn" type="submit">
+      Create My Account ✨
+    </button>
+
+    <p class="message" id="message" role="status"></p>
+  </form>
+
+  <div class="register">
+    Already a member? <a href="login.html">Log in</a>
+  </div>
+</div>
+
+<div class="footer">
+  © 2026 Winzoland<br>Let the stars guide your story.
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://fzwevsuhmzryxqgsblfx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+function getZodiac(dateString) {
+  const date = new Date(dateString + "T12:00:00");
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+
+  if ((month===3&&day>=21)||(month===4&&day<=19)) return "Aries";
+  if ((month===4&&day>=20)||(month===5&&day<=20)) return "Taurus";
+  if ((month===5&&day>=21)||(month===6&&day<=20)) return "Gemini";
+  if ((month===6&&day>=21)||(month===7&&day<=22)) return "Cancer";
+  if ((month===7&&day>=23)||(month===8&&day<=22)) return "Leo";
+  if ((month===8&&day>=23)||(month===9&&day<=22)) return "Virgo";
+  if ((month===9&&day>=23)||(month===10&&day<=22)) return "Libra";
+  if ((month===10&&day>=23)||(month===11&&day<=21)) return "Scorpio";
+  if ((month===11&&day>=22)||(month===12&&day<=21)) return "Sagittarius";
+  if ((month===12&&day>=22)||(month===1&&day<=19)) return "Capricorn";
+  if ((month===1&&day>=20)||(month===2&&day<=18)) return "Aquarius";
+  return "Pisces";
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  message.textContent = "";
+
+  const nickname = document.getElementById("nickname").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const birthday = document.getElementById("birthday").value;
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (nickname.length < 2) {
+    message.textContent = "Please enter a nickname with at least 2 characters.";
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  if (!birthday || new Date(birthday + "T00:00:00") >= new Date()) {
+    message.textContent = "Please enter a valid birthday in the past.";
+    return;
+  }
+
+  if (!document.getElementById("agree").checked) {
+    message.textContent = "Please agree to the community rules.";
+    return;
+  }
+
+  const zodiac = getZodiac(birthday);
+  const base = nickname.toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 16) || "member";
+
+  const username = zodiac.toLowerCase() + "." + base;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Creating account...";
+  message.textContent = "Please wait...";
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          nickname,
+          username,
+          birthday,
+          zodiac
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.user && data.session) {
+      message.textContent =
+        "Account created! Welcome to Winzoland ✨ Redirecting...";
+      setTimeout(() => location.href = "index.html", 1800);
+    } else if (data.user) {
+      message.textContent =
+        "Registration successful! Please check your email and confirm your account before logging in.";
+      submitBtn.textContent = "Check your email";
+    } else {
+      throw new Error("We could not complete registration. Please try again.");
+    }
+
+  } catch (error) {
+    message.textContent = error.message || "Registration failed.";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Create My Account ✨";
+  }
+});
+</script>
+</body>
+</html>
