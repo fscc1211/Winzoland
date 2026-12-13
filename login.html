@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#21153f">
+<title>Login — Winzoland</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;padding:25px 18px;
+  font-family:'Kanit',sans-serif;color:white;
+  background:radial-gradient(ellipse at top,#59417f,#21153f 65%);
+}
+.container{max-width:430px;margin:auto}
+.back{color:#f6d58b;text-decoration:none;font-size:14px}
+.card{
+  margin:65px auto 0;padding:28px 23px;
+  border:1px solid #80639f;border-radius:25px;
+  background:rgba(48,32,79,.96);
+  box-shadow:0 10px 40px #150d2c;
+}
+.heading{text-align:center;margin-bottom:30px}
+.logo{font-size:55px}
+h1{color:#f6d58b;font-size:28px}
+.subtitle{color:#c8b9dc;font-size:12px;margin-top:5px}
+label{display:block;color:#f6d58b;font-size:13px;margin:17px 0 7px}
+input{
+  width:100%;padding:14px;border:1px solid #725b91;
+  border-radius:11px;background:#21153f;color:white;
+  font-family:inherit;font-size:14px;outline:none;
+}
+input:focus{border-color:#f6d58b}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:65px}
+.toggle{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  border:0;background:none;color:#f6d58b;font-family:inherit;
+}
+.forgot{
+  display:block;text-align:right;margin-top:12px;
+  color:#f6d58b;font-size:12px;text-decoration:none;
+}
+.submit{
+  width:100%;margin-top:25px;padding:14px;border:0;
+  border-radius:30px;background:linear-gradient(135deg,#f6dfa9,#d9ae6e);
+  color:#34204e;font-size:15px;font-weight:600;
+}
+.submit:disabled{opacity:.6}
+.message{text-align:center;font-size:12px;margin-top:15px;line-height:1.7}
+.register{text-align:center;margin-top:25px;color:#c8b9dc;font-size:12px}
+.register a{color:#f6d58b;text-decoration:none}
+.footer{text-align:center;margin-top:30px;color:#9d8cb7;font-size:10px}
+</style>
+</head>
+
+<body>
+<div class="container">
+<a href="index.html" class="back">← Back to Home</a>
+
+<div class="card">
+  <div class="heading">
+    <div class="logo">🏰</div>
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Your magical world is waiting for you ✨</p>
+  </div>
+
+  <form id="loginForm">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email"
+      placeholder="Enter your email" required>
+
+    <label for="password">Password</label>
+    <div class="password-wrap">
+      <input id="password" type="password"
+        autocomplete="current-password"
+        placeholder="Enter your password" required>
+      <button type="button" class="toggle" id="togglePassword">Show</button>
+    </div>
+
+    <a href="forgot-password.html" class="forgot">Forgot password?</a>
+
+    <button type="submit" class="submit" id="submitBtn">
+      Enter Winzoland ✨
+    </button>
+
+    <p class="message" id="message" role="status"></p>
+  </form>
+
+  <div class="register">
+    New to Winzoland? <a href="register.html">Create Account</a>
+  </div>
+</div>
+
+<div class="footer">
+  © 2026 Winzoland<br>Let the stars guide your story.
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://fzwevsuhmzryxqgsblfx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const password = document.getElementById("password");
+const toggle = document.getElementById("togglePassword");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+toggle.addEventListener("click", () => {
+  const visible = password.type === "password";
+  password.type = visible ? "text" : "password";
+  toggle.textContent = visible ? "Hide" : "Show";
+});
+
+document.getElementById("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const passwordValue = password.value;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Signing in...";
+  message.textContent = "Please wait...";
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password: passwordValue
+    });
+
+    if (error) throw error;
+
+    message.textContent = "Welcome back! ✨";
+    setTimeout(() => location.href = "index.html", 1000);
+
+  } catch (error) {
+    message.textContent =
+      error.message === "Invalid login credentials"
+        ? "Incorrect email or password."
+        : error.message || "Login failed. Please try again.";
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Enter Winzoland ✨";
+  }
+});
+</script>
+</body>
+</html>
