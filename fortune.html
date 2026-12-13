@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortune | Winzoland</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  font-family:Georgia,serif;
+  color:white;
+  background:
+  radial-gradient(circle at 50% 0%,#65519b,transparent 45%),
+  linear-gradient(160deg,#170e35,#302052 60%,#17102f);
+  padding-bottom:90px;
+}
+.header{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:20px;
+}
+.logo{color:#f8d991;letter-spacing:3px;font-size:15px}
+.profile{
+  width:38px;height:38px;border-radius:50%;
+  background:#f5d58d;display:grid;place-items:center;
+  color:#392451;font-size:20px;
+}
+.container{max-width:560px;margin:auto;padding:15px 20px}
+.eyebrow{
+  text-align:center;color:#f6d58c;
+  letter-spacing:3px;font-size:11px;margin-top:18px;
+}
+h1{
+  text-align:center;color:#ffe6ad;
+  font-size:32px;margin:12px 0;
+}
+.subtitle{
+  text-align:center;font:13px Arial;
+  color:#d6cce8;line-height:1.8;margin-bottom:28px;
+}
+.section{
+  border:1px solid #8e76ad;
+  border-radius:22px;padding:21px;
+  background:linear-gradient(140deg,#49366f,#2a204a);
+  margin-bottom:20px;
+}
+.section h2{
+  color:#ffe3a5;font-size:20px;margin-bottom:10px;
+}
+.section p{
+  color:#d9cfe9;font:13px Arial;line-height:1.8;
+}
+.daily{text-align:center}
+.big-icon{font-size:43px;margin-bottom:10px}
+.btn{
+  border:0;border-radius:14px;padding:13px 20px;
+  background:linear-gradient(100deg,#f8dfa1,#dba94f);
+  color:#392451;font-weight:bold;font-size:14px;
+  margin-top:16px;cursor:pointer;
+}
+.btn:active{transform:scale(.97)}
+.result{
+  display:none;margin-top:17px;padding:17px;
+  border-radius:15px;background:#21163f;
+  border:1px solid #c9a56a;text-align:center;
+}
+.result.show{display:block}
+.result p{font:14px Arial;line-height:1.9;color:#eee3f7}
+.result strong{color:#ffe2a0}
+.cards{
+  display:flex;justify-content:center;
+  gap:12px;margin:22px 0;
+}
+.tarot{
+  width:29%;max-width:105px;height:150px;
+  border:1px solid #e6c47c;border-radius:13px;
+  background:linear-gradient(145deg,#7658a8,#30204e);
+  color:#ffe6ad;font-size:35px;
+  box-shadow:0 7px 18px #10082088;
+  cursor:pointer;transition:.2s;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:12px;
+}
+.tarot small{font:11px Arial;letter-spacing:2px}
+.tarot:active{transform:translateY(-5px)}
+.tarot:disabled{cursor:default;opacity:1}
+.tarot.selected{
+  background:linear-gradient(145deg,#f8dfa1,#c28d45);
+  color:#392451;transform:translateY(-8px);
+}
+.lucky{text-align:center}
+.disclaimer{
+  text-align:center;color:#a99bbf;
+  font:11px Arial;line-height:1.8;margin:25px 10px;
+}
+.nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#1b1233f5;border-top:1px solid #604c7d;
+  display:flex;justify-content:space-around;
+  padding:12px 5px calc(12px + env(safe-area-inset-bottom));
+}
+.nav a{
+  color:#bcb0d2;text-decoration:none;
+  font:10px Arial;text-align:center;
+}
+.nav a span{display:block;font-size:20px;margin-bottom:5px}
+.nav a.active{color:#f6d58c}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">✦ WINZOLAND ✦</div>
+  <div class="profile">🔮</div>
+</header>
+
+<main class="container">
+
+  <div class="eyebrow">A LITTLE MAGIC FOR YOU</div>
+  <h1>Fortune & Tarot</h1>
+  <p class="subtitle">
+    Take a little break from reality.<br>
+    Let's see what the universe has for you! ✨
+  </p>
+
+  <!-- DAILY FORTUNE -->
+  <section class="section daily">
+    <div class="big-icon">🌞</div>
+    <h2>Daily Fortune</h2>
+    <p>วันนี้จักรวาลมีข้อความอะไรฝากถึงคุณ?</p>
+
+    <button class="btn" onclick="dailyFortune()">
+      Reveal My Fortune ✨
+    </button>
+
+    <div class="result" id="dailyResult">
+      <p id="dailyText"></p>
+    </div>
+  </section>
+
+  <!-- PICK A CARD -->
+  <section class="section">
+    <div class="big-icon" style="text-align:center">🃏</div>
+    <h2 style="text-align:center">Pick a Card</h2>
+    <p style="text-align:center">
+      เลือกไพ่หนึ่งใบที่ดึงดูดสายตาคุณ<br>
+      อย่าคิดเยอะ เลือกจากความรู้สึกแรก 💜
+    </p>
+
+    <div class="cards" id="cards">
+      <button class="tarot" onclick="pickCard(0)">
+        ✦<small>CARD A</small>
+      </button>
+      <button class="tarot" onclick="pickCard(1)">
+        ✦<small>CARD B</small>
+      </button>
+      <button class="tarot" onclick="pickCard(2)">
+        ✦<small>CARD C</small>
+      </button>
+    </div>
+
+    <div class="result" id="cardResult">
+      <p id="cardText"></p>
+      <button class="btn" onclick="resetCards()">Play Again ↻</button>
+    </div>
+  </section>
+
+  <!-- LUCKY MESSAGE -->
+  <section class="section lucky">
+    <div class="big-icon">🍀</div>
+    <h2>Lucky Message</h2>
+    <p>สุ่มรับข้อความเล็ก ๆ ที่อาจทำให้วันนี้สดใสขึ้น</p>
+
+    <button class="btn" onclick="luckyMessage()">
+      Get My Lucky Message 🍀
+    </button>
+
+    <div class="result" id="luckyResult">
+      <p id="luckyText"></p>
+    </div>
+  </section>
+
+  <p class="disclaimer">
+    ✦ Just for fun, inspiration and self-reflection.<br>
+    Your future is yours to create. ✦
+  </p>
+
+</main>
+
+<nav class="nav">
+  <a href="index.html"><span>🏰</span>Home</a>
+  <a href="fortune.html" class="active"><span>🔮</span>Fortune</a>
+  <a href="meet.html"><span>🌍</span>Meet</a>
+  <a href="chat.html"><span>💌</span>Chat</a>
+  <a href="profile.html"><span>👤</span>Profile</a>
+</nav>
+
+<script>
+const dailyMessages=[
+  "🌷 วันนี้เหมาะกับการเริ่มต้นสิ่งเล็ก ๆ ที่คุณอยากทำมานาน",
+  "☀️ อย่าลืมให้รางวัลตัวเองกับความพยายามที่ผ่านมา",
+  "💗 วันนี้ลองเปิดใจให้กับเรื่องราวดี ๆ ที่ไม่คาดคิด",
+  "🌙 บางครั้งการพักผ่อนก็เป็นความก้าวหน้าอย่างหนึ่ง",
+  "⭐ ความฝันของคุณไม่ได้ไกลเกินไป แค่ค่อย ๆ เดินไป",
+  "🦋 อาจถึงเวลาปล่อยบางอย่าง เพื่อให้สิ่งใหม่เข้ามา",
+  "🍀 วันนี้ขอให้คุณพบเรื่องเล็ก ๆ ที่ทำให้ยิ้มได้"
+];
+
+const cardMessages=[
+  {
+    name:"THE SUN ☀️",
+    text:"ไพ่แห่งความสดใส! ช่วงนี้ลองมองโลกในมุมที่เบาขึ้น อาจมีโอกาสดี ๆ รอให้คุณสังเกตเห็น"
+  },
+  {
+    name:"THE STAR ⭐",
+    text:"ไพ่แห่งความหวัง! อย่าเพิ่งหมดกำลังใจ สิ่งที่คุณกำลังพยายามทำยังมีความหมาย"
+  },
+  {
+    name:"THE MOON 🌙",
+    text:"ไพ่แห่งสัญชาตญาณ! ลองฟังเสียงข้างในตัวเอง และอย่ารีบตัดสินใจเมื่อยังมีข้อมูลไม่ครบ"
+  },
+  {
+    name:"THE LOVERS 💗",
+    text:"ไพ่แห่งความสัมพันธ์! ความจริงใจและการสื่อสารที่ดีอาจทำให้ความสัมพันธ์เติบโต"
+  },
+  {
+    name:"THE WORLD 🌍",
+    text:"ไพ่แห่งการเริ่มต้นบทใหม่! ให้เครดิตตัวเองกับสิ่งที่ผ่านมาจนสำเร็จ"
+  },
+  {
+    name:"THE MAGICIAN ✨",
+    text:"ไพ่แห่งความสามารถ! คุณอาจมีเครื่องมือมากกว่าที่คิด ลองลงมือทำสิ่งที่ตั้งใจไว้"
+  },
+  {
+    name:"THE EMPRESS 🌸",
+    text:"ไพ่แห่งความอุดมสมบูรณ์! ดูแลตัวเอง เติมพลังให้หัวใจ แล้วค่อยเติบโตในแบบของคุณ"
+  }
+];
+
+const luckyMessages=[
+  "🍀 Lucky color: Lavender — สีแห่งความสงบ",
+  "💰 Lucky number: 8 — ขอให้มีโอกาสดี ๆ เข้ามา",
+  "🌷 Lucky reminder: Be kind to yourself.",
+  "✨ Lucky thought: Something good can start small.",
+  "💜 Lucky energy: วันนี้อย่าลืมยิ้มให้ตัวเอง",
+  "🌟 Lucky mission: ลองทำสิ่งใหม่หนึ่งอย่าง",
+  "🦋 Lucky word: Believe — เชื่อในเส้นทางของตัวเอง"
+];
+
+function randomItem(array){
+  return array[Math.floor(Math.random()*array.length)];
+}
+
+function dailyFortune(){
+  document.getElementById("dailyText").textContent=
+    randomItem(dailyMessages);
+  document.getElementById("dailyResult").classList.add("show");
+}
+
+function pickCard(index){
+  const cards=document.querySelectorAll(".tarot");
+  const result=document.getElementById("cardResult");
+
+  if(result.classList.contains("show")) return;
+
+  const chosen=randomItem(cardMessages);
+  cards[index].textContent=chosen.name;
+
+  cards[index].classList.add("selected");
+  cards.forEach((card,i)=>{
+    card.disabled=true;
+    if(i!==index) card.style.opacity=".35";
+  });
+
+  document.getElementById("cardText").innerHTML=
+    "<strong>"+chosen.name+"</strong><br><br>"+chosen.text;
+
+  result.classList.add("show");
+}
+
+function resetCards(){
+  const cards=document.querySelectorAll(".tarot");
+  cards.forEach((card,i)=>{
+    card.disabled=false;
+    card.style.opacity="1";
+    card.classList.remove("selected");
+    card.innerHTML="✦<small>CARD "+["A","B","C"][i]+"</small>";
+  });
+  document.getElementById("cardResult").classList.remove("show");
+}
+
+function luckyMessage(){
+  document.getElementById("luckyText").textContent=
+    randomItem(luckyMessages);
+  document.getElementById("luckyResult").classList.add("show");
+}
+</script>
+
+</body>
+</html>
