@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet | Winzoland</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f7f2ff;color:#392653;
+ font-family:Arial,sans-serif;padding-bottom:85px
+}
+header{
+ background:linear-gradient(135deg,#34204f,#8058b9);
+ color:white;padding:28px 20px;border-radius:0 0 28px 28px
+}
+header small{color:#f5d58e;letter-spacing:3px}
+header h1{margin:12px 0 5px}
+header p{font-size:13px;color:#e6d9f6}
+main{max-width:560px;margin:auto;padding:18px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.tab{
+ border:0;padding:15px 4px;border-radius:14px;
+ background:white;color:#7954ad;font-size:13px;font-weight:bold
+}
+.tab.active{background:#7954ad;color:white}
+.content{display:none}
+.content.active{display:block}
+.panel{
+ background:white;border-radius:20px;padding:20px;
+ box-shadow:0 5px 20px #3520520c;margin-bottom:15px
+}
+.panel h2{margin:0 0 8px;font-size:18px}
+.desc{font-size:13px;color:#9386a3;line-height:1.6}
+.big-icon{text-align:center;font-size:48px;margin:15px}
+input{
+ width:100%;padding:14px;border:1px solid #e2d8ed;
+ border-radius:12px;font-size:15px;margin:9px 0;outline:none
+}
+button{cursor:pointer}
+.primary{
+ width:100%;padding:14px;border:0;border-radius:13px;
+ background:linear-gradient(135deg,#805bb9,#563483);
+ color:white;font-size:14px;font-weight:bold;margin-top:10px
+}
+.secondary{
+ padding:9px 12px;border:0;border-radius:10px;
+ background:#eee5fa;color:#68439e;font-weight:bold;font-size:12px
+}
+.reject{background:#fff0f0;color:#b34b4b}
+.member{
+ display:flex;align-items:center;gap:10px;
+ padding:13px 0;border-bottom:1px solid #f0ebf5
+}
+.avatar{
+ width:44px;height:44px;border-radius:15px;
+ background:#eee5ff;display:grid;place-items:center;
+ font-size:23px;flex-shrink:0
+}
+.info{flex:1;min-width:0}
+.info strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.info small{font-size:12px;color:#9388a0}
+.actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.empty{text-align:center;padding:20px;color:#978ca5;font-size:13px}
+.notice{
+ background:#f3edfc;color:#69469e;padding:12px;
+ border-radius:12px;font-size:13px;margin-bottom:14px;
+ overflow-wrap:anywhere
+}
+.hidden{display:none!important}
+footer{
+ position:fixed;bottom:0;left:0;right:0;background:white;
+ border-top:1px solid #eee8f5;display:flex;
+ justify-content:space-around;padding:10px 4px;
+ padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+footer a{text-decoration:none;color:#9389a3;text-align:center;font-size:10px}
+footer span{display:block;font-size:20px;margin-bottom:3px}
+footer .current{color:#7954ad;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<header>
+ <small>✦ WINZOLAND ✦</small>
+ <h1>Meet Friends 🌙</h1>
+ <p>ค้นพบเพื่อนใหม่ในจักรวาลของเรา</p>
+</header>
+
+<main>
+
+<div id="notice" class="notice">กำลังเชื่อมต่อ...</div>
+
+<div class="tabs">
+ <button class="tab active" onclick="showTab('random',this)">🎲 สุ่มพบ</button>
+ <button class="tab" onclick="showTab('search',this)">🔎 ค้นหา</button>
+ <button class="tab" onclick="showTab('friends',this)">💌 เพื่อน</button>
+</div>
+
+<section id="random" class="content active">
+ <div class="panel">
+  <div class="big-icon">🎲</div>
+  <h2>Random Encounter</h2>
+  <p class="desc">สุ่มพบสมาชิกจาก Winzoland ทั้งหมด</p>
+  <button class="primary" onclick="randomMember()">✨ สุ่มพบเพื่อน</button>
+  <div id="randomResult"></div>
+ </div>
+</section>
+
+<section id="search" class="content">
+ <div class="panel">
+  <h2>🔎 Search Username</h2>
+  <p class="desc">ค้นหาเพื่อนด้วย Username</p>
+  <input id="searchInput" placeholder="พิมพ์ Username...">
+  <button class="primary" onclick="searchMembers()">ค้นหาสมาชิก</button>
+  <div id="searchResults"></div>
+ </div>
+</section>
+
+<section id="friends" class="content">
+ <div class="panel">
+  <h2>💌 คำขอที่ได้รับ</h2>
+  <div id="incoming" class="empty">กำลังโหลด...</div>
+ </div>
+
+ <div class="panel">
+  <h2>📨 คำขอที่ส่ง</h2>
+  <div id="outgoing" class="empty">กำลังโหลด...</div>
+ </div>
+
+ <div class="panel">
+  <h2>💜 My Friends</h2>
+  <div id="friendList" class="empty">กำลังโหลด...</div>
+ </div>
+
+ <button class="primary" onclick="loadFriends()">↻ รีเฟรชข้อมูล</button>
+</section>
+
+</main>
+
+<footer>
+ <a href="index.html"><span>🏰</span>Home</a>
+ <a href="fortune.html"><span>🔮</span>Fortune</a>
+ <a href="meet.html" class="current"><span>🌙</span>Meet</a>
+ <a href="chat.html"><span>💬</span>Chat</a>
+ <a href="profile.html"><span>👤</span>Profile</a>
+</footer>
+
+<script>
+const SUPABASE_URL="https://fzwevsuhmzryxqgsblfx.supabase.co";
+const SUPABASE_KEY="sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+
+let db=null;
+let currentUser=null;
+
+const el=id=>document.getElementById(id);
+
+function setNotice(message){
+ el("notice").textContent=message;
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function zodiacEmoji(z){
+ return ({
+  Aries:"🐏",Taurus:"🐂",Gemini:"🦋",
+  Cancer:"🦀",Leo:"🦁",Virgo:"🐱",
+  Libra:"🦢",Scorpio:"🦂",Sagittarius:"🐴",
+  Capricorn:"🐐",Aquarius:"🦦",Pisces:"🐠"
+ })[z]||"⭐";
+}
+
+function showTab(name,button){
+ document.querySelectorAll(".content").forEach(s=>{
+  s.classList.remove("active");
+ });
+ document.querySelectorAll(".tab").forEach(b=>{
+  b.classList.remove("active");
+ });
+ el(name).classList.add("active");
+ button.classList.add("active");
+
+ if(name==="friends")loadFriends();
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function normalizeRows(data){
+ if(!data)return [];
+ return Array.isArray(data)?data:[data];
+}
+
+function memberCard(user,mode="add",requestId=""){
+ let action="";
+
+ if(mode==="add"){
+  action=`<button class="secondary" onclick="sendRequest('${user.id}',this)">＋ เพิ่มเพื่อน</button>`;
+ }
+ if(mode==="sent"){
+  action='<span class="secondary">รอตอบรับ</span>';
+ }
+ if(mode==="friend"){
+  action='<span class="secondary">✓ เพื่อนแล้ว</span>';
+ }
+ if(mode==="incoming"){
+  action=`
+   <button class="secondary" onclick="respondRequest('${requestId}','accepted',this)">✓ รับ</button>
+   <button class="secondary reject" onclick="respondRequest('${requestId}','rejected',this)">ปฏิเสธ</button>`;
+ }
+
+ return `
+ <div class="member">
+  <div class="avatar">${zodiacEmoji(user.zodiac)}</div>
+  <div class="info">
+   <strong>${escapeHTML(user.nickname||"สมาชิก Winzoland")}</strong>
+   <small>@${escapeHTML(user.username||"member")}</small>
+  </div>
+  <div class="actions">${action}</div>
+ </div>`;
+}
+
+// Connect Supabase
+async function initialize(){
+ try{
+  if(!window.supabase?.createClient){
+   throw new Error("โหลด Supabase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
+  }
+
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  const {data,error}=await db.auth.getUser();
+  if(error)throw error;
+
+  if(!data.user){
+   setNotice("กรุณาเข้าสู่ระบบก่อนใช้งาน Meet");
+   return;
+  }
+
+  currentUser=data.user;
+  setNotice("เชื่อมต่อสำเร็จ 💜");
+  await loadFriends();
+
+ }catch(error){
+  setNotice("เกิดข้อผิดพลาด: "+error.message);
+  console.error(error);
+ }
+}
+
+// Random all members
+async function randomMember(){
+ if(!currentUser)return alert("กรุณา Login ก่อน");
+
+ el("randomResult").innerHTML='<div class="empty">กำลังสุ่มสมาชิก...</div>';
+
+ try{
+  const {data,error}=await db.rpc("random_member");
+  if(error)throw error;
+
+  const users=normalizeRows(data).filter(u=>u.id!==currentUser.id);
+
+  if(!users.length){
+   el("randomResult").innerHTML='<div class="empty">ยังไม่มีสมาชิกอื่นให้สุ่มพบ</div>';
+   return;
+  }
+
+  el("randomResult").innerHTML=
+   '<div class="notice">✨ พบสมาชิกใหม่แล้ว</div>'+memberCard(users[0]);
+
+ }catch(error){
+  el("randomResult").innerHTML=
+   `<div class="notice">${escapeHTML(error.message)}</div>`;
+ }
+}
+
+// Search username
+async function searchMembers(){
+ if(!currentUser)return alert("กรุณา Login ก่อน");
+
+ const term=el("searchInput").value.trim().replace(/^@/,"");
+ const box=el("searchResults");
+
+ if(term.length<2){
+  box.innerHTML='<div class="empty">กรุณาพิมพ์อย่างน้อย 2 ตัวอักษร</div>';
+  return;
+ }
+
+ box.innerHTML='<div class="empty">กำลังค้นหา...</div>';
+
+ try{
+  const {data,error}=await db.rpc("search_members",{
+   search_term:term
+  });
+  if(error)throw error;
+
+  const users=normalizeRows(data).filter(u=>u.id!==currentUser.id);
+
+  box.innerHTML=users.length
+   ?users.map(u=>memberCard(u)).join("")
+   :'<div class="empty">ไม่พบสมาชิก</div>';
+
+ }catch(error){
+  box.innerHTML=`<div class="notice">${escapeHTML(error.message)}</div>`;
+ }
+}
+
+el("searchInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter")searchMembers();
+});
+
+// Send request
+async function sendRequest(targetId,button){
+ if(!currentUser)return alert("กรุณา Login ก่อน");
+
+ button.disabled=true;
+ button.textContent="กำลังส่ง...";
+
+ try{
+  const {data,error}=await db.rpc("send_friend_request",{
+   target_user:targetId
+  });
+  if(error)throw error;
+
+  const result=String(data||"");
+  const messages={
+   sent:"ส่งคำขอเป็นเพื่อนแล้ว 💌",
+   already_sent:"คุณส่งคำขอไปแล้ว",
+   already_friends:"คุณเป็นเพื่อนกันอยู่แล้ว",
+   request_received:"สมาชิกคนนี้ส่งคำขอถึงคุณแล้ว"
+  };
+
+  alert(messages[result]||result);
+  await loadFriends();
+
+  button.textContent=result==="sent"?"ส่งแล้ว ✓":"เพิ่มเพื่อน";
+ }catch(error){
+  alert("ส่งคำขอไม่สำเร็จ: "+error.message);
+  button.disabled=false;
+  button.textContent="＋ เพิ่มเพื่อน";
+ }
+}
+
+// Accept or reject request
+async function respondRequest(requestId,decision,button){
+ if(!currentUser)return alert("กรุณา Login ก่อน");
+
+ button.disabled=true;
+
+ try{
+  const {data,error}=await db.rpc("respond_friend_request",{
+   request_id:requestId,
+   decision:decision
+  });
+  if(error)throw error;
+
+  if(data!=="accepted"&&data!=="rejected"){
+   throw new Error(String(data||"ไม่สามารถดำเนินการได้"));
+  }
+
+  alert(decision==="accepted"?"รับเป็นเพื่อนแล้ว 💜":"ปฏิเสธคำขอแล้ว");
+  await loadFriends();
+
+ }catch(error){
+  alert("เกิดข้อผิดพลาด: "+error.message);
+  button.disabled=false;
+ }
+}
+
+// Get profile names for friend requests
+async function getProfiles(ids){
+ if(!ids.length)return [];
+
+ const {data,error}=await db.rpc("get_members_by_ids",{
+  member_ids:ids
+ });
+ if(error)throw error;
+ return normalizeRows(data);
+}
+
+// Load all friend data
+async function loadFriends(){
+ if(!db||!currentUser)return;
+
+ el("incoming").innerHTML='<div class="empty">กำลังโหลด...</div>';
+ el("outgoing").innerHTML='<div class="empty">กำลังโหลด...</div>';
+ el("friendList").innerHTML='<div class="empty">กำลังโหลด...</div>';
+
+ try{
+  const {data,error}=await db
+   .from("friend_requests")
+   .select("id,sender_id,receiver_id,status,created_at")
+   .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  const requests=data||[];
+  const ids=[...new Set(requests.map(r=>
+   r.sender_id===currentUser.id?r.receiver_id:r.sender_id
+  ))];
+
+  const profiles=await getProfiles(ids);
+  const profileMap={};
+  profiles.forEach(p=>profileMap[p.id]=p);
+
+  let incoming="";
+  let outgoing="";
+  let friends="";
+
+  requests.forEach(r=>{
+   const otherId=r.sender_id===currentUser.id
+    ?r.receiver_id:r.sender_id;
+   const user=profileMap[otherId];
+
+   if(!user)return;
+
+   if(r.status==="pending"&&r.receiver_id===currentUser.id){
+    incoming+=memberCard(user,"incoming",r.id);
+   }
+
+   if(r.status==="pending"&&r.sender_id===currentUser.id){
+    outgoing+=memberCard(user,"sent");
+   }
+
+   if(r.status==="accepted"){
+    friends+=memberCard(user,"friend");
+   }
+  });
+
+  el("incoming").innerHTML=incoming||'<div class="empty">ยังไม่มีคำขอ 💌</div>';
+  el("outgoing").innerHTML=outgoing||'<div class="empty">ยังไม่มีคำขอที่ส่ง</div>';
+  el("friendList").innerHTML=friends||'<div class="empty">ยังไม่มีเพื่อน 💜</div>';
+
+ }catch(error){
+  const message=`<div class="notice">${escapeHTML(error.message)}</div>`;
+  el("incoming").innerHTML=message;
+  el("outgoing").innerHTML=message;
+  el("friendList").innerHTML=message;
+  console.error(error);
+ }
+}
+
+window.showTab=showTab;
+window.randomMember=randomMember;
+window.searchMembers=searchMembers;
+window.sendRequest=sendRequest;
+window.respondRequest=respondRequest;
+window.loadFriends=loadFriends;
+
+initialize();
+</script>
+
+</body>
+</html>
