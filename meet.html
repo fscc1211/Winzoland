@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet | Winzoland</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --purple:#8066a5;--purple-dark:#5f4a82;--lavender:#eadcf5;
+ --pink:#f7e8f5;--blue:#c5d9f3;--yellow:#fff0b5;
+ --ink:#68577f;--muted:#9385a4;--white:rgba(255,255,255,.72);
+}
+html{scroll-behavior:smooth}
+body{
+ min-height:100vh;font-family:Arial,sans-serif;color:var(--ink);
+ background:linear-gradient(145deg,#e9dcf4 0%,#dce6fa 52%,#f5e5f3 100%);
+ padding:22px 0 118px;position:relative;overflow-x:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.7) 0 2px,transparent 3px),
+ radial-gradient(circle at 82% 28%,rgba(255,255,255,.65) 0 2px,transparent 3px),
+ radial-gradient(circle at 28% 76%,rgba(255,255,255,.55) 0 2px,transparent 3px);
+ background-size:170px 190px,220px 230px,260px 270px;opacity:.7
+}
+header,main{position:relative;z-index:1;max-width:680px;margin:auto;padding-left:22px;padding-right:22px}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ min-height:86px;padding:14px 20px;margin-bottom:28px;
+ border:1px solid rgba(255,255,255,.9);border-radius:34px;
+ background:rgba(255,255,255,.48);backdrop-filter:blur(16px);
+ box-shadow:0 12px 30px rgba(105,80,145,.09);color:var(--purple)
+}
+header>div:first-child{display:flex;flex-direction:column;gap:4px}
+header small{font-size:10px;letter-spacing:3px;color:#9b8ba9}
+header h1{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.7px;color:#78609b;margin:0}
+header p{font-size:10px;letter-spacing:2.6px;color:#9b8ba9}
+header>div:last-child{font-size:30px;letter-spacing:0!important;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#dceafa);border:1px solid #d8c8e9;box-shadow:0 3px 12px #8066a522}
+main{padding-top:2px}
+#notice,.notice{
+ background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.95);
+ color:#79678f;border-radius:16px;padding:12px 15px;font-size:12px;
+ margin:0 0 15px;overflow-wrap:anywhere;box-shadow:0 5px 16px #8e79ad12;
+}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:17px}
+.tab{
+ border:1px solid rgba(255,255,255,.9);padding:12px 3px;border-radius:17px;
+ background:rgba(255,255,255,.48);color:#88769d;font-size:11px;
+ font-weight:700;min-width:0;box-shadow:0 4px 12px #8e79ad0b
+}
+.tab.active{background:linear-gradient(135deg,#fff7d9,#e9dafa 60%,#d9e8fa);border-color:#fff; color:#6d568e;box-shadow:0 5px 15px #9277b52b}
+.content{display:none}.content.active{display:block}
+.panel{
+ background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(232,224,249,.66) 48%,rgba(211,226,248,.65));
+ border:1px solid rgba(255,255,255,.96);border-radius:28px;
+ padding:22px 19px;box-shadow:0 12px 30px rgba(105,80,145,.1);
+ margin-bottom:16px;backdrop-filter:blur(12px)
+}
+.panel h2{font-size:19px;color:#79629a;margin:0 0 8px;font-weight:800}
+.desc{font-size:13px;color:#887a9b;line-height:1.8;margin:0 0 13px}
+.big-icon{text-align:center;font-size:43px;margin:4px 0 12px;filter:drop-shadow(0 5px 8px #8066a522)}
+input,select{
+ width:100%;padding:14px;border:1px solid rgba(169,145,195,.35);
+ border-radius:15px;font:14px Arial,sans-serif;margin:9px 0;outline:none;
+ background:rgba(255,255,255,.78);color:#66547f
+}
+input::placeholder{color:#ad9fb9}
+button{cursor:pointer;font-family:Arial,sans-serif}
+.primary{
+ width:100%;padding:14px;border:1px solid rgba(255,255,255,.9);border-radius:17px;
+ background:linear-gradient(105deg,#fff0b8,#e8d8f5 52%,#cfe2f8);
+ color:#6d578b;font-size:14px;font-weight:800;margin-top:12px;
+ box-shadow:0 6px 16px rgba(119,91,157,.15)
+}
+.primary:active,.secondary:active,.mode:active{transform:scale(.98)}
+.primary:disabled{opacity:.55;cursor:default}
+.secondary{padding:9px 12px;border:1px solid #e3d5f0;border-radius:12px;background:#fff8df;color:#796195;font-weight:bold;font-size:11px;white-space:nowrap}
+.reject{background:#f9e4ed;border-color:#efc9d9;color:#a65c7b}
+.member{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid rgba(159,139,184,.2)}
+.member:last-child{border-bottom:0}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#fff0b8,#d9c9f0 55%,#cfe3f8);display:grid;place-items:center;font-size:23px;flex-shrink:0;color:#6d578b;box-shadow:0 3px 12px #8066a522;border:1px solid #fff}
+.info{flex:1;min-width:0}.info strong{display:block;font:bold 14px Arial,sans-serif;color:#6c5885;overflow-wrap:anywhere}
+.info small{font:11px Arial,sans-serif;color:#9a8ba9;display:block;margin-top:5px}
+.actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.empty{text-align:center;padding:22px 12px;color:#9586a5;font:13px Arial,sans-serif;line-height:1.7}
+.match-hero{background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(194,215,245,.68) 55%,rgba(245,224,242,.68));border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:17px;text-align:center;margin:14px 0}
+.match-hero .symbols{font-size:34px;letter-spacing:7px;margin:8px;color:#a18ab9}
+.match-hero strong{display:block;color:#79629a;font:bold 15px Arial,sans-serif}
+.match-hero p{font:12px Arial,sans-serif;color:#897b9c;line-height:1.7;margin:8px 0 0}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.mode{border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.55);border-radius:17px;padding:13px;text-align:left;color:#7b6892}
+.mode.active{background:linear-gradient(145deg,#fff3c7,#e7d9f4,#d8e7f8);border:1px solid #fff;padding:13px;color:#6c5689;box-shadow:0 4px 12px #9277b522}
+.mode b{display:block;font:bold 13px Arial,sans-serif;margin-bottom:5px}
+.mode small{font:11px Arial,sans-serif;color:#998aa9;line-height:1.5}
+.mode.active small{color:#806d97}
+.result-title{font:bold 13px Arial,sans-serif;color:#80699d;margin:16px 0 4px}
+.hidden{display:none!important}
+footer{
+ position:fixed;bottom:0;left:0;right:0;
+ background:rgba(255,255,255,.84);backdrop-filter:blur(18px);
+ border-top:1px solid rgba(255,255,255,.95);display:flex;justify-content:space-around;
+ padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:5;
+ box-shadow:0 -7px 22px rgba(105,80,145,.1)
+}
+footer a{text-decoration:none;color:#9a8da8;text-align:center;font:10px Arial,sans-serif;min-width:48px;display:flex;flex-direction:column;align-items:center;gap:5px}
+footer img{width:43px;height:43px;object-fit:contain;border-radius:8px}
+footer .current{color:#775a9a;font-weight:bold}
+@media(max-width:380px){header h1{font-size:24px}.tab{font-size:10px;padding:11px 1px}.actions{max-width:112px}.panel{padding:19px 15px}footer img{width:39px;height:39px}}
+
+
+.random-animal-wrap{
+ position:relative;width:142px;height:142px;margin:4px auto 18px;
+ display:grid;place-items:center;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,.58) 54%,rgba(213,198,238,.28) 72%,transparent 73%);
+ border:1px solid rgba(255,255,255,.92);
+ box-shadow:0 0 0 10px rgba(255,255,255,.17),0 8px 24px rgba(116,91,151,.12);
+}
+.random-animal-wrap:before,.random-animal-wrap:after{
+ content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.9);border-radius:50%;
+}
+.random-animal-wrap:after{inset:-7px;border-style:dashed;opacity:.55}
+.random-animal{font-size:67px;line-height:1;filter:drop-shadow(0 7px 7px rgba(111,85,145,.18));transition:transform .08s ease}
+.random-animal.spinning{animation:animalPop .16s ease-in-out infinite alternate}
+@keyframes animalPop{from{transform:scale(.88) rotate(-7deg)}to{transform:scale(1.08) rotate(7deg)}}
+.orbit{position:absolute;color:#e9c96e;font-size:19px;z-index:2}
+.orbit-one{top:5px;right:8px}.orbit-two{bottom:10px;left:4px;font-size:15px}
+.random-hint{font-size:12px;color:#9585a7;text-align:center;margin:0 0 8px}
+
+</style>
+</head>
+<body>
+<header>
+ <div><h1>✦ Winzoland</h1><small>✧ A WORLD WRITTEN IN STARS ✧</small><p>MEET · FRIENDSHIP · DESTINY</p></div>
+ <div aria-label="Your zodiac">🌙</div>
+</header>
+<main>
+<div id="notice" class="notice">กำลังเชื่อมต่อ...</div>
+<div class="tabs">
+<button class="tab active" onclick="showTab('random',this)">🎲 สุ่มพบ</button>
+<button class="tab" onclick="showTab('match',this)">✨ สมพงษ์</button>
+<button class="tab" onclick="showTab('search',this)">🔎 ค้นหา</button>
+<button class="tab" onclick="showTab('friends',this)">💌 เพื่อน</button>
+</div>
+
+<section id="random" class="content active"><div class="panel">
+<div class="random-animal-wrap"><div id="randomAnimal" class="random-animal">🐏</div><span class="orbit orbit-one">✦</span><span class="orbit orbit-two">✧</span></div><h2>Random Encounter</h2><p class="desc">สุ่มพบสมาชิกจาก Winzoland</p>
+<button class="primary" id="randomButton" onclick="randomMember()">✨ สุ่มพบเพื่อน</button><p class="random-hint">กดสุ่มเพื่อดูสัตว์ประจำราศีที่หมุนเปลี่ยนอย่างรวดเร็ว ✨</p><div id="randomResult"></div>
+</div></section>
+
+<section id="match" class="content"><div class="panel">
+<div class="big-icon">🌌</div><h2>Zodiac Match</h2>
+<p class="desc">ให้ดวงดาวช่วยพาคุณไปพบเพื่อนใหม่ เลือกได้ทั้งคนราศีเดียวกันและราศีที่เข้ากันตามธาตุ</p>
+<div class="match-hero"><div class="symbols">☾ ✦ ♡ ✦ ☽</div><strong id="myZodiac">กำลังอ่านราศีของคุณ...</strong><p id="myElement">ระบบจะใช้ราศีที่บันทึกไว้ในโปรไฟล์</p></div>
+<div class="mode-grid">
+<button class="mode active" id="sameMode" onclick="setMatchMode('same')"><b>♊ ราศีเดียวกัน</b><small>พบคนที่เกิดในราศีเดียวกับคุณ</small></button>
+<button class="mode" id="compatibleMode" onclick="setMatchMode('compatible')"><b>💞 ราศีสมพงษ์</b><small>พบคนในกลุ่มธาตุเดียวกัน</small></button>
+</div>
+<button class="primary" id="matchButton" onclick="zodiacMatch()">🔮 สุ่มเพื่อนดวงสมพงษ์</button>
+<div id="matchResult"></div>
+</div></section>
+
+<section id="search" class="content"><div class="panel">
+<h2>🔎 Search Username</h2><p class="desc">ค้นหาเพื่อนด้วย Username</p>
+<input id="searchInput" placeholder="พิมพ์ Username..."><button class="primary" onclick="searchMembers()">ค้นหาสมาชิก</button><div id="searchResults"></div>
+</div></section>
+
+<section id="friends" class="content">
+<div class="panel"><h2>💌 คำขอที่ได้รับ</h2><div id="incoming" class="empty">กำลังโหลด...</div></div>
+<div class="panel"><h2>📨 คำขอที่ส่ง</h2><div id="outgoing" class="empty">กำลังโหลด...</div></div>
+<div class="panel"><h2>💜 My Friends</h2><div id="friendList" class="empty">กำลังโหลด...</div></div>
+<button class="primary" onclick="loadFriends()">↻ รีเฟรชข้อมูล</button>
+</section>
+</main>
+<footer>
+<a href="index.html"><img src="icon-home.jpg" alt="">Home</a>
+<a href="fortune.html"><img src="icon-fortune.jpg" alt="">Fortune</a>
+<a href="meet.html" class="current"><img src="icon-meet.jpg" alt="">Meet</a>
+<a href="chat.html"><img src="icon-chat.jpg" alt="">Chat</a>
+<a href="profile.html"><img src="icon-profile.jpg" alt="">Profile</a>
+</footer>
+<script>
+const SUPABASE_URL="https://fzwevsuhmzryxqgsblfx.supabase.co";
+const SUPABASE_KEY="sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+let db=null,currentUser=null,myProfile=null,matchMode="same";
+const el=id=>document.getElementById(id);
+const zodiacData={
+ Aries:{emoji:"🐏",element:"ไฟ",group:["Leo","Sagittarius"]},
+ Taurus:{emoji:"🐂",element:"ดิน",group:["Virgo","Capricorn"]},
+ Gemini:{emoji:"🦋",element:"ลม",group:["Libra","Aquarius"]},
+ Cancer:{emoji:"🦀",element:"น้ำ",group:["Scorpio","Pisces"]},
+ Leo:{emoji:"🦁",element:"ไฟ",group:["Aries","Sagittarius"]},
+ Virgo:{emoji:"🐱",element:"ดิน",group:["Taurus","Capricorn"]},
+ Libra:{emoji:"🦢",element:"ลม",group:["Gemini","Aquarius"]},
+ Scorpio:{emoji:"🦂",element:"น้ำ",group:["Cancer","Pisces"]},
+ Sagittarius:{emoji:"🐴",element:"ไฟ",group:["Aries","Leo"]},
+ Capricorn:{emoji:"🐐",element:"ดิน",group:["Taurus","Virgo"]},
+ Aquarius:{emoji:"🦦",element:"ลม",group:["Gemini","Libra"]},
+ Pisces:{emoji:"🐠",element:"น้ำ",group:["Cancer","Scorpio"]}
+};
+const zodiacNames={Aries:"เมษ",Taurus:"พฤษภ",Gemini:"เมถุน",Cancer:"กรกฎ",Leo:"สิงห์",Virgo:"กันย์",Libra:"ตุลย์",Scorpio:"พิจิก",Sagittarius:"ธนู",Capricorn:"มังกร",Aquarius:"กุมภ์",Pisces:"มีน"};
+function setNotice(m){el("notice").textContent=m}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function zodiacEmoji(z){return zodiacData[z]?.emoji||"⭐"}
+function normalizeRows(d){return !d?[]:(Array.isArray(d)?d:[d])}
+function showTab(name,button){document.querySelectorAll(".content").forEach(s=>s.classList.remove("active"));document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));el(name).classList.add("active");button.classList.add("active");if(name==="friends")loadFriends();window.scrollTo({top:0,behavior:"smooth"})}
+function memberCard(user,mode="add",requestId=""){
+ let action="";
+ if(mode==="add")action=`<button class="secondary" onclick="sendRequest('${user.id}',this)">＋ เพิ่มเพื่อน</button>`;
+ if(mode==="sent")action='<span class="secondary">รอตอบรับ</span>';
+ if(mode==="friend")action='<span class="secondary">✓ เพื่อนแล้ว</span>';
+ if(mode==="incoming")action=`<button class="secondary" onclick="respondRequest('${requestId}','accepted',this)">✓ รับ</button><button class="secondary reject" onclick="respondRequest('${requestId}','rejected',this)">ปฏิเสธ</button>`;
+ const z=user.zodiac?`${zodiacEmoji(user.zodiac)} ${escapeHTML(zodiacNames[user.zodiac]||user.zodiac)}`:"ยังไม่ระบุราศี";
+ return `<div class="member"><div class="avatar">${zodiacEmoji(user.zodiac)}</div><div class="info"><strong>${escapeHTML(user.nickname||"สมาชิก Winzoland")}</strong><small>@${escapeHTML(user.username||"member")} · ${z}</small></div><div class="actions">${action}</div></div>`;
+}
+async function initialize(){
+ try{
+  if(!window.supabase?.createClient)throw new Error("โหลด Supabase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data,error}=await db.auth.getUser();if(error)throw error;
+  if(!data.user){setNotice("กรุณาเข้าสู่ระบบก่อนใช้งาน Meet");return}
+  currentUser=data.user;
+  const profile=await db.from("profiles").select("id,nickname,username,zodiac").eq("id",currentUser.id).maybeSingle();
+  if(profile.error)throw profile.error;
+  myProfile=profile.data;
+  if(myProfile?.zodiac){const z=myProfile.zodiac;el("myZodiac").textContent=`${zodiacEmoji(z)} ราศี${zodiacNames[z]||z}`;el("myElement").textContent=`ธาตุ${zodiacData[z]?.element||"ไม่ทราบ"} · พร้อมค้นหาเพื่อนที่เข้ากัน`;}
+  else{el("myZodiac").textContent="ยังไม่ได้ตั้งค่าราศี";el("myElement").textContent="กรุณาเพิ่มวันเกิด/ราศีในหน้า Profile ก่อนใช้ Zodiac Match"}
+  setNotice("เชื่อมต่อสำเร็จ 💜");await loadFriends();
+ }catch(e){setNotice("เกิดข้อผิดพลาด: "+e.message);console.error(e)}
+}
+function setMatchMode(mode){matchMode=mode;el("sameMode").classList.toggle("active",mode==="same");el("compatibleMode").classList.toggle("active",mode==="compatible");el("matchButton").textContent=mode==="same"?"🌟 สุ่มคนราศีเดียวกัน":"🔮 สุ่มเพื่อนดวงสมพงษ์";el("matchResult").innerHTML=""}
+async function zodiacMatch(){
+ if(!currentUser)return alert("กรุณา Login ก่อน");
+ if(!myProfile?.zodiac)return alert("ยังไม่พบราศีในโปรไฟล์ กรุณาตั้งค่าราศีก่อน");
+ const myZ=myProfile.zodiac;
+ const allowed=matchMode==="same"?[myZ]:[myZ,...(zodiacData[myZ]?.group||[])];
+ const box=el("matchResult");box.innerHTML='<div class="empty">✨ กำลังค้นหาคนที่ดวงเข้ากัน...</div>';
+ try{
+  const {data,error}=await db.rpc("zodiac_members",{zodiac_list:allowed});
+  if(error)throw error;
+  let users=normalizeRows(data).filter(u=>u.id!==currentUser.id);
+  const {data:friendRows,error:friendError}=await db.from("friend_requests").select("sender_id,receiver_id").eq("status","accepted").or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
+  if(friendError)throw friendError;
+  const friendIds=new Set((friendRows||[]).map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id));
+  users=users.filter(u=>!friendIds.has(u.id));
+  if(!users.length){box.innerHTML='<div class="empty">ยังไม่พบสมาชิกใหม่ในราศีที่เลือก ลองใหม่ภายหลังนะ 🌙</div>';return}
+  users=users.sort(()=>Math.random()-.5);
+  const user=users[0];
+  const matchLabel=user.zodiac===myZ?"ราศีเดียวกัน · Cosmic Twins":"ราศีสมพงษ์ · ธาตุ"+(zodiacData[user.zodiac]?.element||"เดียวกัน");
+  box.innerHTML=`<div class="result-title">✦ จักรวาลเลือกคนนี้ให้คุณ</div><div class="match-hero"><div class="symbols">${zodiacEmoji(myZ)} ♡ ${zodiacEmoji(user.zodiac)}</div><strong>${escapeHTML(matchLabel)}</strong><p>ราศี${escapeHTML(zodiacNames[myZ]||myZ)} กับราศี${escapeHTML(zodiacNames[user.zodiac]||user.zodiac||"ไม่ระบุ")} มีพลังธาตุที่สอดคล้องกัน<br>ลองทักทายและทำความรู้จักกันดูนะ 💜</p></div>${memberCard(user)}`;
+ }catch(e){box.innerHTML=`<div class="notice">ค้นหาไม่สำเร็จ: ${escapeHTML(e.message)}<br>ตรวจสอบว่ารัน SQL สำหรับระบบ Zodiac Match แล้วหรือยัง</div>`}
+}
+async function randomMember(){
+ if(!currentUser)return alert("กรุณา Login ก่อน");
+ const animalBox=el("randomAnimal");
+ const button=el("randomButton");
+ const animals=Object.values(zodiacData).map(z=>z.emoji);
+ let tick=0;
+ button.disabled=true;
+ button.textContent="🌟 กำลังสุ่ม...";
+ animalBox.classList.add("spinning");
+ el("randomResult").innerHTML='<div class="empty">✨ กำลังหมุนหาสมาชิกในจักรวาล...</div>';
+
+ // Rapidly cycle through all zodiac animals while the random-member request is running.
+ const spinTimer=setInterval(()=>{
+   animalBox.textContent=animals[tick%animals.length];
+   tick++;
+ },75);
+
+ try{
+  const {data,error}=await db.rpc("random_member");
+  if(error)throw error;
+  const users=normalizeRows(data).filter(u=>u.id!==currentUser.id);
+  if(!users.length){
+   clearInterval(spinTimer);
+   animalBox.classList.remove("spinning");
+   el("randomResult").innerHTML='<div class="empty">ยังไม่มีสมาชิกอื่นให้สุ่มพบ</div>';
+   return;
+  }
+  const user=users[0];
+  clearInterval(spinTimer);
+  animalBox.classList.remove("spinning");
+  animalBox.textContent=zodiacEmoji(user.zodiac);
+  el("randomResult").innerHTML='<div class="notice">✨ จักรวาลเลือกสมาชิกคนนี้ให้คุณแล้ว</div>'+memberCard(user);
+ }catch(e){
+  clearInterval(spinTimer);
+  animalBox.classList.remove("spinning");
+  el("randomResult").innerHTML=`<div class="notice">${escapeHTML(e.message)}</div>`;
+ }finally{
+  button.disabled=false;
+  button.textContent="✨ สุ่มพบเพื่อนอีกครั้ง";
+ }
+}
+async function searchMembers(){
+ if(!currentUser)return alert("กรุณา Login ก่อน");
+ const term=el("searchInput").value.trim().replace(/^@/,""),box=el("searchResults");
+ if(term.length<2){box.innerHTML='<div class="empty">กรุณาพิมพ์อย่างน้อย 2 ตัวอักษร</div>';return}
+ box.innerHTML='<div class="empty">กำลังค้นหา...</div>';
+ try{const {data,error}=await db.rpc("search_members",{search_term:term});if(error)throw error;const users=normalizeRows(data).filter(u=>u.id!==currentUser.id);box.innerHTML=users.length?users.map(u=>memberCard(u)).join(""):'<div class="empty">ไม่พบสมาชิก</div>'}
+ catch(e){box.innerHTML=`<div class="notice">${escapeHTML(e.message)}</div>`}
+}
+el("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchMembers()});
+async function sendRequest(targetId,button){
+ if(!currentUser)return alert("กรุณา Login ก่อน");button.disabled=true;button.textContent="กำลังส่ง...";
+ try{const {data,error}=await db.rpc("send_friend_request",{target_user:targetId});if(error)throw error;const messages={sent:"ส่งคำขอเป็นเพื่อนแล้ว 💌",already_sent:"คุณส่งคำขอไปแล้ว",already_friends:"คุณเป็นเพื่อนกันอยู่แล้ว",request_received:"สมาชิกคนนี้ส่งคำขอถึงคุณแล้ว"};const result=String(data||"");alert(messages[result]||result);await loadFriends();button.textContent=result==="sent"?"ส่งแล้ว ✓":"เพิ่มเพื่อน"}
+ catch(e){alert("ส่งคำขอไม่สำเร็จ: "+e.message);button.disabled=false;button.textContent="＋ เพิ่มเพื่อน"}
+}
+async function respondRequest(requestId,decision,button){
+ if(!currentUser)return alert("กรุณา Login ก่อน");button.disabled=true;
+ try{const {data,error}=await db.rpc("respond_friend_request",{request_id:requestId,decision});if(error)throw error;if(data!=="accepted"&&data!=="rejected")throw new Error(String(data||"ไม่สามารถดำเนินการได้"));alert(decision==="accepted"?"รับเป็นเพื่อนแล้ว 💜":"ปฏิเสธคำขอแล้ว");await loadFriends()}
+ catch(e){alert("เกิดข้อผิดพลาด: "+e.message);button.disabled=false}
+}
+async function getProfiles(ids){if(!ids.length)return[];const {data,error}=await db.rpc("get_members_by_ids",{member_ids:ids});if(error)throw error;return normalizeRows(data)}
+async function loadFriends(){
+ if(!db||!currentUser)return;
+ ["incoming","outgoing","friendList"].forEach(id=>el(id).innerHTML='<div class="empty">กำลังโหลด...</div>');
+ try{
+  const {data,error}=await db.from("friend_requests").select("id,sender_id,receiver_id,status,created_at").or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order("created_at",{ascending:false});if(error)throw error;
+  const requests=data||[],ids=[...new Set(requests.map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id))],profiles=await getProfiles(ids),map={};profiles.forEach(p=>map[p.id]=p);
+  let incoming="",outgoing="",friends="";
+  requests.forEach(r=>{const otherId=r.sender_id===currentUser.id?r.receiver_id:r.sender_id,user=map[otherId];if(!user)return;if(r.status==="pending"&&r.receiver_id===currentUser.id)incoming+=memberCard(user,"incoming",r.id);if(r.status==="pending"&&r.sender_id===currentUser.id)outgoing+=memberCard(user,"sent");if(r.status==="accepted")friends+=memberCard(user,"friend")});
+  el("incoming").innerHTML=incoming||'<div class="empty">ยังไม่มีคำขอ 💌</div>';el("outgoing").innerHTML=outgoing||'<div class="empty">ยังไม่มีคำขอที่ส่ง</div>';el("friendList").innerHTML=friends||'<div class="empty">ยังไม่มีเพื่อน 💜</div>';
+ }catch(e){const m=`<div class="notice">${escapeHTML(e.message)}</div>`;["incoming","outgoing","friendList"].forEach(id=>el(id).innerHTML=m);console.error(e)}
+}
+window.showTab=showTab;window.randomMember=randomMember;window.searchMembers=searchMembers;window.sendRequest=sendRequest;window.respondRequest=respondRequest;window.loadFriends=loadFriends;window.setMatchMode=setMatchMode;window.zodiacMatch=zodiacMatch;
+initialize();
+</script>
+</body>
+</html>
