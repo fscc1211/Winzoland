@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#21153f">
+<title>Join Winzoland</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #21153f;
+  color: white;
+  font-family: 'Kanit', sans-serif;
+  min-height: 100vh;
+  padding: 25px 16px 40px;
+}
+
+.container {
+  max-width: 430px;
+  margin: auto;
+}
+
+.back {
+  color: #f6d58b;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.heading {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.heading .lion {
+  font-size: 65px;
+}
+
+.heading h1 {
+  color: #f6d58b;
+  font-size: 28px;
+}
+
+.heading p {
+  color: #c8b9dc;
+  font-size: 12px;
+}
+
+form {
+  background: #30204f;
+  border: 1px solid #69528b;
+  border-radius: 22px;
+  padding: 23px;
+}
+
+label {
+  display: block;
+  color: #f6d58b;
+  font-size: 13px;
+  margin: 15px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 11px;
+  border: 1px solid #725b91;
+  background: #21153f;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #f6d58b;
+}
+
+.zodiac-box {
+  background: #493466;
+  padding: 13px;
+  border-radius: 11px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.hint {
+  color: #b9a8d1;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 20px 0;
+  color: #d3c7e5;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.checkbox input {
+  width: auto;
+  margin-top: 5px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #f6dfa9, #d9ae6e);
+  color: #34204e;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message {
+  font-size: 12px;
+  margin-top: 15px;
+  text-align: center;
+  color: #f6d58b;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: #c8b9dc;
+}
+
+.login-link a {
+  color: #f6d58b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="back">← Back to Home</a>
+
+<div class="heading">
+  <div class="lion">🦁</div>
+  <h1>Join Winzoland</h1>
+  <p>Your magical story begins here ✨</p>
+</div>
+
+<form id="registerForm">
+
+  <label for="nickname">Nickname</label>
+  <input
+    id="nickname"
+    type="text"
+    maxlength="24"
+    placeholder="Your nickname"
+    required
+  >
+
+  <label for="birthday">Date of Birth</label>
+  <input
+    id="birthday"
+    type="date"
+    required
+  >
+
+  <label>Your Zodiac</label>
+  <div class="zodiac-box" id="zodiac">
+    Your zodiac will appear here ✨
+  </div>
+
+  <label>Your Username</label>
+  <div class="zodiac-box" id="username">
+    Generated after entering your nickname
+  </div>
+  <p class="hint">Your unique username will be assigned during registration.</p>
+
+  <label for="password">Password</label>
+  <input
+    id="password"
+    type="password"
+    minlength="8"
+    placeholder="At least 8 characters"
+    required
+  >
+
+  <label for="confirmPassword">Confirm Password</label>
+  <input
+    id="confirmPassword"
+    type="password"
+    minlength="8"
+    placeholder="Enter password again"
+    required
+  >
+
+  <label class="checkbox">
+    <input id="agreement" type="checkbox" required>
+    <span>
+      I agree to the community guidelines and understand
+      that respectful behavior is required in Winzoland.
+    </span>
+  </label>
+
+  <button type="submit">Create My Account ✨</button>
+
+  <p class="message" id="message"></p>
+
+</form>
+
+<div class="login-link">
+  Already have an account?
+  <a href="login.html">Log in</a>
+</div>
+
+</div>
+
+<script>
+const birthday = document.getElementById('birthday');
+const nickname = document.getElementById('nickname');
+const zodiac = document.getElementById('zodiac');
+const username = document.getElementById('username');
+
+const signs = [
+  {name:'Capricorn',symbol:'♑',start:[1,1],end:[1,19]},
+  {name:'Aquarius',symbol:'♒',start:[1,20],end:[2,18]},
+  {name:'Pisces',symbol:'♓',start:[2,19],end:[3,20]},
+  {name:'Aries',symbol:'♈',start:[3,21],end:[4,19]},
+  {name:'Taurus',symbol:'♉',start:[4,20],end:[5,20]},
+  {name:'Gemini',symbol:'♊',start:[5,21],end:[6,20]},
+  {name:'Cancer',symbol:'♋',start:[6,21],end:[7,22]},
+  {name:'Leo',symbol:'♌',start:[7,23],end:[8,22]},
+  {name:'Virgo',symbol:'♍',start:[8,23],end:[9,22]},
+  {name:'Libra',symbol:'♎',start:[9,23],end:[10,22]},
+  {name:'Scorpio',symbol:'♏',start:[10,23],end:[11,21]},
+  {name:'Sagittarius',symbol:'♐',start:[11,22],end:[12,21]},
+  {name:'Capricorn',symbol:'♑',start:[12,22],end:[12,31]}
+];
+
+let selectedSign = null;
+
+function getSign(date) {
+  const month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate();
+
+  return signs.find(s => {
+    const value = month * 100 + day;
+    return value >= s.start[0] * 100 + s.start[1]
+      && value <= s.end[0] * 100 + s.end[1];
+  });
+}
+
+function updateProfile() {
+  if (birthday.value) {
+    const date = new Date(birthday.value + 'T12:00:00Z');
+    const now = new Date();
+
+    if (date > now) {
+      selectedSign = null;
+      zodiac.textContent = 'Birthday cannot be in the future';
+      return;
+    }
+
+    selectedSign = getSign(date);
+    zodiac.textContent =
+      selectedSign.symbol + ' ' + selectedSign.name;
+  } else {
+    selectedSign = null;
+    zodiac.textContent = 'Your zodiac will appear here ✨';
+  }
+
+  updateUsername();
+}
+
+function updateUsername() {
+  if (!selectedSign || !nickname.value.trim()) {
+    username.textContent = 'Enter nickname and birthday first';
+    return;
+  }
+
+  const clean = nickname.value
+    .toLowerCase()
+    .trim()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 16);
+
+  username.textContent = clean
+    ? '@' + selectedSign.name.toLowerCase() + '.' + clean
+    : 'Please use English letters or numbers';
+}
+
+birthday.addEventListener('change', updateProfile);
+nickname.addEventListener('input', updateUsername);
+
+document.getElementById('registerForm')
+.addEventListener('submit', function(event) {
+  event.preventDefault();
+
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('confirmPassword').value;
+  const message = document.getElementById('message');
+
+  if (!selectedSign) {
+    message.textContent = 'Please enter a valid birthday.';
+    return;
+  }
+
+  if (password !== confirm) {
+    message.textContent = 'Passwords do not match.';
+    return;
+  }
+
+  message.textContent =
+    'Form validated! Account creation will be enabled after connecting Supabase.';
+});
+</script>
+
+</body>
+</html>
