@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#d9c9ef">
+<title>Winzoland — A World Written in Stars</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="stars" aria-hidden="true">
+  <span class="star" style="top:8%;left:8%">✦</span>
+  <span class="star" style="top:20%;right:9%">✧</span>
+  <span class="star" style="top:45%;left:5%">✧</span>
+  <span class="star" style="top:60%;right:7%">✦</span>
+  <span class="star" style="top:78%;left:12%">✦</span>
+</div>
+
+<main class="page">
+  <header class="header">
+    <a href="index.html" class="logo">✦ Winzoland<small>A WORLD WRITTEN IN STARS</small></a>
+    <div class="header-right">
+      <div class="status"><span class="status-dot" id="statusDot"></span><span id="statusText">Guest</span></div>
+      <a href="profile.html" class="profile-icon" id="profileIcon" aria-label="My profile">✨</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-label">✦ THE WORLD OF ZODIAC ✦</div>
+    <h1>Welcome to<br><span>Winzoland</span></h1>
+    <p class="hero-description">A little magical world where stars, friendship and destiny meet.</p>
+    <div class="hero-art" id="heroArt" aria-hidden="true">🏰</div>
+    <div class="welcome-name" id="welcomeName">Hello, Adventurer!</div>
+    <div class="welcome-sub" id="welcomeSub">Your story begins here.</div>
+    <div class="hero-buttons" id="guestButtons">
+      <a href="register.html" class="btn btn-gold">Join the World ✨</a>
+      <a href="login.html" class="btn btn-glass">Login</a>
+    </div>
+    <button class="logout" id="logoutBtn" hidden>Logout</button>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>🌟 Your Zodiac</h2><small>YOUR STAR IDENTITY</small></div>
+    <div class="zodiac">
+      <div class="zodiac-image" id="zodiacImage">✨</div>
+      <div class="zodiac-content">
+        <small>YOUR ZODIAC SIGN</small>
+        <h3 id="zodiacName">Unknown</h3>
+        <p id="zodiacDescription">Join Winzoland to discover your zodiac character.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>🏰 Explore the World</h2><small>YOUR NEXT ADVENTURE</small></div>
+    <div class="world-card">
+      <h3>A world full of little wonders</h3>
+      <p>Discover your fortune, meet new friends and create your own magical story.</p>
+      <a href="fortune.html" class="world-link">Begin your journey →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>✨ Discover</h2><small>CHOOSE YOUR MAGIC</small></div>
+    <div class="features">
+      <a href="fortune.html" class="feature"><div class="feature-icon"><img src="icon-fortune.jpg" alt=""></div><h3>Fortune & Tarot</h3><p>Let the stars tell you a little story.</p></a>
+      <a href="meet.html" class="feature"><div class="feature-icon"><img src="icon-meet.jpg" alt=""></div><h3>Meet Friends</h3><p>Meet someone new in this little world.</p></a>
+      <a href="chat.html" class="feature"><div class="feature-icon"><img src="icon-chat.jpg" alt=""></div><h3>Magic Messages</h3><p>Share conversations and little moments.</p></a>
+      <a href="profile.html" class="feature"><div class="feature-icon"><img src="icon-profile.jpg" alt=""></div><h3>My Profile</h3><p>Your identity in the zodiac world.</p></a>
+    </div>
+  </section>
+
+  <section class="quote">
+    <div class="quote-symbol">✧</div>
+    <p>Every star has a story.<br>Every person has a little magic.</p>
+    <small>Let the stars guide your story.</small>
+  </section>
+
+  <footer class="footer">✦ WINZOLAND ✦<br>A little world written in stars.<br>© 2026 Winzoland</footer>
+</main>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="index.html" class="nav-item active" aria-current="page"><span><img src="icon-home.jpg" alt=""></span>Home</a>
+  <a href="fortune.html" class="nav-item"><span><img src="icon-fortune.jpg" alt=""></span>Fortune</a>
+  <a href="meet.html" class="nav-item"><span><img src="icon-meet.jpg" alt=""></span>Meet</a>
+  <a href="chat.html" class="nav-item"><span><img src="icon-chat.jpg" alt=""></span>Chat</a>
+  <a href="profile.html" class="nav-item"><span><img src="icon-profile.jpg" alt=""></span>Profile</a>
+</nav>
+
+<script>
+// =======================================
+// SUPABASE
+// =======================================
+const SUPABASE_URL = "https://fzwevsuhmzryxqgsblfx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// =======================================
+// ZODIAC ANIMAL CHARACTERS
+// =======================================
+const zodiacData = {
+  Aries: { emoji:"🐏", image:"aries.png", description:"The brave and energetic ram." },
+  Taurus: { emoji:"🐂", image:"taurus.png", description:"The gentle and loyal bull." },
+  Gemini: { emoji:"🐱", image:"gemini.png", description:"The playful zodiac twins." },
+  Cancer: { emoji:"🦀", image:"cancer.png", description:"The caring little crab." },
+  Leo: { emoji:"🦁", image:"leo.png", description:"The shining little lion." },
+  Virgo: { emoji:"🦊", image:"virgo.png", description:"The thoughtful little fox." },
+  Libra: { emoji:"🦢", image:"libra.png", description:"The graceful little swan." },
+  Scorpio: { emoji:"🦂", image:"scorpio.png", description:"The mysterious little scorpion." },
+  Sagittarius: { emoji:"🐴", image:"sagittarius.png", description:"The adventurous little horse." },
+  Capricorn: { emoji:"🐐", image:"capricorn.png", description:"The determined sea-goat." },
+  Aquarius: { emoji:"🦦", image:"aquarius.png", description:"The imaginative water friend." },
+  Pisces: { emoji:"🐟", image:"pisces.png", description:"The dreamy little fish." }
+};
+
+// =======================================
+// DISPLAY GUEST
+// =======================================
+function showGuest() {
+  document.getElementById("statusText").textContent = "Guest";
+  document.getElementById("profileIcon").textContent = "✨";
+  document.getElementById("welcomeName").textContent = "Hello, Adventurer!";
+  document.getElementById("welcomeSub").textContent = "Your story begins here.";
+  document.getElementById("heroArt").textContent = "🏰";
+  document.getElementById("guestButtons").hidden = false;
+  document.getElementById("logoutBtn").hidden = true;
+  document.getElementById("zodiacName").textContent = "Discover your sign";
+  document.getElementById("zodiacDescription").textContent = "Join Winzoland to discover your zodiac character.";
+  document.getElementById("zodiacImage").textContent = "✨";
+}
+
+// =======================================
+// DISPLAY MEMBER
+// =======================================
+async function showMember(user) {
+  document.getElementById("statusText").textContent = "Member";
+  document.getElementById("guestButtons").hidden = true;
+  document.getElementById("logoutBtn").hidden = false;
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("nickname, username, zodiac")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Profile loading error:", error);
+    document.getElementById("welcomeName").textContent = "Welcome, Adventurer!";
+    document.getElementById("welcomeSub").textContent = "We could not load your profile.";
+    return;
+  }
+
+  if (!profile) {
+    document.getElementById("welcomeName").textContent = "Welcome, Adventurer!";
+    document.getElementById("welcomeSub").textContent = "Your profile is not ready yet.";
+    return;
+  }
+
+  const nickname = profile.nickname || "Adventurer";
+  const zodiac = profile.zodiac || "";
+  const character = zodiacData[zodiac];
+
+  document.getElementById("welcomeName").textContent = "Welcome, " + nickname + "!";
+  document.getElementById("welcomeSub").textContent = "Your magical journey continues.";
+  document.getElementById("profileIcon").textContent = character?.emoji || "✨";
+  document.getElementById("heroArt").textContent = character?.emoji || "🏰";
+  document.getElementById("zodiacName").textContent = zodiac || "Unknown";
+  document.getElementById("zodiacDescription").textContent = character?.description || "Your zodiac identity.";
+
+  const picture = document.getElementById("zodiacImage");
+  picture.innerHTML = "";
+  if (character) {
+    const img = document.createElement("img");
+    img.src = character.image;
+    img.alt = zodiac + " zodiac animal";
+    img.onerror = () => { picture.textContent = character.emoji; };
+    picture.appendChild(img);
+  } else {
+    picture.textContent = "✨";
+  }
+}
+
+// =======================================
+// AUTH STATE
+// =======================================
+async function initialize() {
+  const { data, error } = await db.auth.getSession();
+  if (error) {
+    console.error(error.message);
+    showGuest();
+    return;
+  }
+
+  const user = data.session?.user;
+  if (user) await showMember(user);
+  else showGuest();
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") showGuest();
+    if (event === "SIGNED_IN") showMember(session.user);
+  });
+}
+
+// =======================================
+// LOGOUT
+// =======================================
+document.getElementById("logoutBtn").addEventListener("click", async function() {
+  this.disabled = true;
+  this.textContent = "Logging out...";
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert(error.message);
+    this.disabled = false;
+    this.textContent = "Logout";
+    return;
+  }
+  showGuest();
+  this.disabled = false;
+  this.textContent = "Logout";
+});
+
+// START
+initialize();
+</script>
+</body>
+</html>
