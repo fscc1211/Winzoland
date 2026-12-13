@@ -1,0 +1,768 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat | Winzoland</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --purple:#8170B5;
+  --lavender:#D9C8F5;
+  --blue:#BBDCF5;
+  --pink:#F6D6E9;
+  --text:#655783;
+  --muted:#A69ABF;
+}
+
+body{
+  min-height:100vh;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 10% 5%,#F6D6E9 0,transparent 30%),
+    radial-gradient(circle at 90% 20%,#BBDCF5 0,transparent 35%),
+    radial-gradient(circle at 50% 100%,#D9C8F5 0,transparent 40%),
+    #F8F4FF;
+}
+
+.page{
+  max-width:700px;
+  min-height:100vh;
+  margin:auto;
+  padding-bottom:105px;
+}
+
+/* HEADER */
+.header{
+  padding:27px 20px 18px;
+}
+
+.logo{
+  font-family:Georgia,serif;
+  font-size:25px;
+  font-weight:bold;
+  color:var(--purple);
+}
+
+.subtitle{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:25px;
+}
+
+.heading h1{
+  font-size:25px;
+}
+
+.heading span{
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* POINTS */
+.points-card{
+  margin:0 16px 20px;
+  padding:18px;
+  border-radius:23px;
+  background:linear-gradient(120deg,#fff 0%,#F0E8FF 55%,#E7F4FF 100%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 6px 20px rgba(120,100,160,.09);
+}
+
+.points-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.points-label{
+  font-size:11px;
+  letter-spacing:1px;
+  color:#9B8CB9;
+  font-weight:bold;
+}
+
+.points-number{
+  font-family:Georgia,serif;
+  font-size:34px;
+  font-weight:bold;
+  color:var(--purple);
+  margin-top:5px;
+}
+
+.points-number small{
+  font-family:Arial,sans-serif;
+  font-size:12px;
+  font-weight:normal;
+  color:#A69ABF;
+}
+
+.checkin-btn{
+  border:0;
+  border-radius:15px;
+  padding:13px 15px;
+  background:linear-gradient(135deg,#9A87CB,#8170B5);
+  color:white;
+  font-size:12px;
+  font-weight:bold;
+  box-shadow:0 4px 10px rgba(129,112,181,.2);
+  cursor:pointer;
+}
+
+.checkin-btn:active{
+  transform:scale(.96);
+}
+
+.checkin-btn:disabled{
+  background:#C9BEDF;
+  box-shadow:none;
+}
+
+.points-rules{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:15px;
+}
+
+.rule{
+  background:rgba(255,255,255,.7);
+  padding:7px 10px;
+  border-radius:12px;
+  font-size:10px;
+  color:#8E7DB2;
+}
+
+.points-message{
+  font-size:11px;
+  color:#A69ABF;
+  margin-top:10px;
+}
+
+/* SEARCH */
+.search-box{
+  margin:0 16px 18px;
+  position:relative;
+}
+
+.search-box input{
+  width:100%;
+  padding:15px 18px 15px 43px;
+  border:1px solid #E9DFF7;
+  border-radius:18px;
+  outline:none;
+  background:rgba(255,255,255,.88);
+  color:var(--text);
+  font-size:14px;
+  box-shadow:0 3px 12px rgba(120,100,160,.05);
+}
+
+.search-box input:focus{
+  border-color:#B9A5E8;
+}
+
+.search-icon{
+  position:absolute;
+  left:16px;
+  top:14px;
+  font-size:18px;
+  opacity:.6;
+}
+
+/* SECTION */
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11px;
+  letter-spacing:.8px;
+  color:#9B8CB9;
+  padding:5px 20px 13px;
+  font-weight:bold;
+}
+
+.friend-list{
+  padding:0 13px;
+}
+
+.friend-card{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:14px;
+  margin-bottom:10px;
+  background:rgba(255,255,255,.85);
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:21px;
+  box-shadow:0 4px 15px rgba(120,100,160,.06);
+  cursor:pointer;
+  transition:.18s;
+}
+
+.friend-card:active{
+  transform:scale(.98);
+  background:#F4EEFF;
+}
+
+.avatar{
+  width:53px;
+  height:53px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:linear-gradient(135deg,#D9C8F5,#BBDCF5);
+  border:2px solid white;
+  font-size:24px;
+  box-shadow:0 2px 8px rgba(130,110,180,.15);
+}
+
+.friend-content{
+  flex:1;
+  min-width:0;
+}
+
+.friend-top{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+}
+
+.friend-name{
+  font-size:15px;
+  font-weight:bold;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.friend-time{
+  font-size:10px;
+  color:#B0A5C3;
+  white-space:nowrap;
+}
+
+.friend-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:7px;
+}
+
+.preview{
+  font-size:12px;
+  color:#A69ABF;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.arrow{
+  font-size:20px;
+  color:#B9A5E8;
+}
+
+.empty{
+  text-align:center;
+  padding:55px 20px;
+  color:#A69ABF;
+  font-size:13px;
+  line-height:1.8;
+}
+
+.empty .emoji{
+  font-size:45px;
+  margin-bottom:12px;
+}
+
+.loading{
+  text-align:center;
+  padding:35px;
+  color:#A69ABF;
+  font-size:13px;
+}
+
+.error{
+  color:#C17E9E;
+  text-align:center;
+  padding:20px;
+  font-size:12px;
+}
+
+/* NAV */
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:700px;
+  height:calc(75px + env(safe-area-inset-bottom));
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(15px);
+  border-top:1px solid #EEE7F7;
+  z-index:10;
+}
+
+.nav-item{
+  width:20%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  text-decoration:none;
+  color:#A99CBD;
+  font-size:10px;
+}
+
+.nav-item img{
+  width:29px;
+  height:29px;
+  object-fit:contain;
+  border-radius:8px;
+}
+
+.nav-item.active{
+  color:#8170B5;
+  font-weight:bold;
+}
+
+@media(min-width:600px){
+  .header{padding-top:35px}
+  .friend-list{padding:0 20px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<header class="header">
+  <div class="logo">✦ Winzoland</div>
+  <div class="subtitle">A little universe to meet your people</div>
+
+  <div class="heading">
+    <h1>Messages 💌</h1>
+    <span id="friendCount">0 friends</span>
+  </div>
+</header>
+
+<!-- CHAT POINTS -->
+<section class="points-card">
+  <div class="points-top">
+    <div>
+      <div class="points-label">✨ YOUR CHAT POINTS</div>
+      <div class="points-number">
+        <span id="chatPoints">--</span>
+        <small>PTS</small>
+      </div>
+    </div>
+
+    <button class="checkin-btn" id="checkinBtn">
+      🌟 Check in +20
+    </button>
+  </div>
+
+  <div class="points-rules">
+    <div class="rule">🌟 Check-in +20</div>
+    <div class="rule">💌 Send −2</div>
+    <div class="rule">💬 Receive +1</div>
+  </div>
+
+  <div class="points-message" id="pointsNote">
+    Loading your points...
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-box">
+  <span class="search-icon">⌕</span>
+  <input
+    id="searchInput"
+    type="text"
+    placeholder="Search your friends..."
+    autocomplete="off"
+  >
+</div>
+
+<div class="section-title">
+  <span>YOUR CONVERSATIONS ✨</span>
+</div>
+
+<div class="friend-list" id="friendList">
+  <div class="loading">กำลังโหลดเพื่อนของคุณ... 🌙</div>
+</div>
+
+</div>
+
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html">
+    <img src="icon-home.jpg" alt="Home">
+    <span>Home</span>
+  </a>
+  <a class="nav-item" href="fortune.html">
+    <img src="icon-fortune.jpg" alt="Fortune">
+    <span>Fortune</span>
+  </a>
+  <a class="nav-item" href="meet.html">
+    <img src="icon-meet.jpg" alt="Meet">
+    <span>Meet</span>
+  </a>
+  <a class="nav-item active" href="chat.html">
+    <img src="icon-chat.jpg" alt="Chat">
+    <span>Chat</span>
+  </a>
+  <a class="nav-item" href="profile.html">
+    <img src="icon-profile.jpg" alt="Profile">
+    <span>Profile</span>
+  </a>
+</nav>
+
+<script>
+const SUPABASE_URL =
+  "https://fzwevsuhmzryxqgsblfx.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const friendList = document.getElementById("friendList");
+const searchInput = document.getElementById("searchInput");
+const friendCount = document.getElementById("friendCount");
+const pointsDisplay = document.getElementById("chatPoints");
+const checkinBtn = document.getElementById("checkinBtn");
+const pointsNote = document.getElementById("pointsNote");
+
+let myUser = null;
+let friends = [];
+let conversations = [];
+let currentPoints = 0;
+let checkedInToday = false;
+let loadingFriends = false;
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[c]);
+}
+
+function timeAgo(date){
+  if(!date) return "";
+
+  const diff = Math.max(
+    0,
+    Date.now() - new Date(date).getTime()
+  );
+
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  if(minutes < 1) return "Just now";
+  if(minutes < 60) return minutes + "m ago";
+  if(hours < 24) return hours + "h ago";
+  if(days < 7) return days + "d ago";
+
+  return new Date(date).toLocaleDateString("th-TH",{
+    day:"numeric",
+    month:"short"
+  });
+}
+
+/* POINTS */
+async function loadChatPoints(){
+  const {data,error} = await db.rpc("get_my_chat_points");
+
+  if(error){
+    console.error("Points error:",error);
+    pointsDisplay.textContent = "--";
+    pointsNote.textContent =
+      "ไม่สามารถโหลดคะแนนได้ กรุณาตรวจสอบการติดตั้งระบบ";
+    checkinBtn.disabled = true;
+    return;
+  }
+
+  currentPoints = Number(data.points || 0);
+  pointsDisplay.textContent = currentPoints;
+
+  checkedInToday =
+    data.last_checkin_date === data.today_utc;
+
+  checkinBtn.disabled = checkedInToday;
+
+  checkinBtn.textContent = checkedInToday
+    ? "✓ Checked in"
+    : "🌟 Check in +20";
+
+  pointsNote.textContent = checkedInToday
+    ? "เช็คอินวันนี้แล้ว กลับมาใหม่พรุ่งนี้นะ 🌙"
+    : "เช็คอินวันนี้เพื่อรับ 20 แต้ม · เวลารีเซ็ต UTC";
+}
+
+async function dailyCheckin(){
+  if(checkedInToday) return;
+
+  checkinBtn.disabled = true;
+  checkinBtn.textContent = "Checking...";
+
+  const {data,error} = await db.rpc(
+    "claim_daily_chat_checkin"
+  );
+
+  if(error){
+    console.error(error);
+    alert("เช็คอินไม่สำเร็จ กรุณาลองใหม่");
+    await loadChatPoints();
+    return;
+  }
+
+  if(data.success){
+    alert("รับ 20 Chat Points แล้ว! ✨");
+  }else{
+    alert("วันนี้คุณเช็คอินไปแล้วนะ 🌷");
+  }
+
+  await loadChatPoints();
+}
+
+checkinBtn.addEventListener("click",dailyCheckin);
+
+/* AUTH */
+async function initialize(){
+  const {data,error} = await db.auth.getUser();
+
+  if(error || !data.user){
+    location.href = "login.html";
+    return;
+  }
+
+  myUser = data.user;
+
+  await Promise.all([
+    loadChatPoints(),
+    loadFriends()
+  ]);
+}
+
+/* FRIENDS */
+async function loadFriends(){
+  if(loadingFriends) return;
+  loadingFriends = true;
+
+  try{
+    const {data:requests,error} = await db
+      .from("friend_requests")
+      .select("sender_id,receiver_id,status")
+      .eq("status","accepted")
+      .or(
+        `sender_id.eq.${myUser.id},receiver_id.eq.${myUser.id}`
+      );
+
+    if(error) throw error;
+
+    const ids = [...new Set(
+      (requests || []).map(r =>
+        r.sender_id === myUser.id
+          ? r.receiver_id
+          : r.sender_id
+      )
+    )];
+
+    if(!ids.length){
+      friends = [];
+      conversations = [];
+      renderFriends();
+      return;
+    }
+
+    const {data:profiles,error:profileError} =
+      await db.rpc("get_members_by_ids",{
+        member_ids:ids
+      });
+
+    if(profileError) throw profileError;
+
+    friends = profiles || [];
+
+    await loadLatestMessages();
+
+  }catch(error){
+    console.error(error);
+    friendList.innerHTML =
+      '<div class="error">โหลดรายชื่อเพื่อนไม่สำเร็จ กรุณาลองใหม่</div>';
+  }finally{
+    loadingFriends = false;
+  }
+}
+
+async function loadLatestMessages(){
+  const {data,error} = await db
+    .from("messages")
+    .select("id,sender_id,receiver_id,body,created_at")
+    .or(
+      `sender_id.eq.${myUser.id},receiver_id.eq.${myUser.id}`
+    )
+    .order("created_at",{ascending:false})
+    .limit(300);
+
+  if(error){
+    console.error(error);
+    conversations = [];
+  }else{
+    conversations = data || [];
+  }
+
+  renderFriends();
+}
+
+function getLastMessage(friendId){
+  return conversations.find(message =>
+    (message.sender_id === myUser.id &&
+     message.receiver_id === friendId) ||
+    (message.sender_id === friendId &&
+     message.receiver_id === myUser.id)
+  );
+}
+
+/* RENDER */
+function renderFriends(){
+  const keyword =
+    searchInput.value.trim().toLowerCase();
+
+  const filtered = friends
+    .filter(friend => {
+      const name =
+        (friend.nickname || "").toLowerCase();
+      const username =
+        (friend.username || "").toLowerCase();
+
+      return name.includes(keyword) ||
+             username.includes(keyword);
+    })
+    .sort((a,b) => {
+      const ma = getLastMessage(a.id);
+      const mb = getLastMessage(b.id);
+
+      return new Date(mb?.created_at || 0) -
+             new Date(ma?.created_at || 0);
+    });
+
+  friendCount.textContent =
+    friends.length + " friends";
+
+  if(!filtered.length){
+    friendList.innerHTML = `
+      <div class="empty">
+        <div class="emoji">🌙</div>
+        ${friends.length
+          ? "ไม่พบเพื่อนที่ค้นหา"
+          : "ยังไม่มีเพื่อนในจักรวาลของคุณ"}
+        <br>
+        ไปที่หน้า Meet เพื่อพบเพื่อนใหม่กันเถอะ!
+      </div>
+    `;
+    return;
+  }
+
+  friendList.innerHTML = filtered.map(friend => {
+    const last = getLastMessage(friend.id);
+
+    let preview = "Say hello! 🌷";
+
+    if(last){
+      preview =
+        (last.sender_id === myUser.id ? "You: " : "") +
+        (last.body || "");
+    }
+
+    return `
+      <div class="friend-card"
+           data-id="${escapeHTML(friend.id)}">
+
+        <div class="avatar">🌙</div>
+
+        <div class="friend-content">
+          <div class="friend-top">
+            <div class="friend-name">
+              ${escapeHTML(
+                friend.nickname ||
+                friend.username ||
+                "Friend"
+              )}
+            </div>
+
+            <div class="friend-time">
+              ${last ? timeAgo(last.created_at) : ""}
+            </div>
+          </div>
+
+          <div class="friend-bottom">
+            <div class="preview">
+              ${escapeHTML(preview)}
+            </div>
+            <div class="arrow">›</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  friendList.querySelectorAll(".friend-card")
+    .forEach(card => {
+      card.addEventListener("click",() => {
+        const id = card.dataset.id;
+
+        location.href =
+          "chatroom.html?friend=" +
+          encodeURIComponent(id);
+      });
+    });
+}
+
+searchInput.addEventListener("input",renderFriends);
+
+/* START */
+initialize();
+
+/* AUTO REFRESH */
+setInterval(() => {
+  if(
+    myUser &&
+    document.visibilityState === "visible"
+  ){
+    loadLatestMessages();
+    loadChatPoints();
+  }
+},15000);
+</script>
+
+</body>
+</html>
