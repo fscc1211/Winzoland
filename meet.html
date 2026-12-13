@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet | Winzoland</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f2ff;color:#352452;font-family:Arial,sans-serif;padding-bottom:90px}
+header{padding:26px 20px;background:linear-gradient(135deg,#352052,#8058b9);color:white;border-radius:0 0 28px 28px}
+header small{color:#f6d38d;letter-spacing:3px}
+header h1{margin:10px 0 5px;font-size:28px}
+header p{margin:0;font-size:13px;color:#e7dcf7}
+main{max-width:560px;margin:auto;padding:18px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:15px}
+.tab{border:0;padding:13px 3px;border-radius:13px;background:white;color:#7954ad;font-weight:bold;font-size:12px}
+.tab.active{background:#7954ad;color:white}
+.panel{background:white;border-radius:20px;padding:18px;margin-bottom:15px;box-shadow:0 5px 20px #3520520c}
+h2{font-size:18px;margin:0 0 8px}
+.desc{font-size:13px;color:#8b809a;line-height:1.6}
+input{width:100%;padding:14px;border:1px solid #e3d9ef;border-radius:13px;font-size:15px;margin:8px 0;outline:none}
+button{cursor:pointer}
+.primary{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#805bb9,#563483);color:white;font-weight:bold;font-size:14px;margin-top:9px}
+.secondary{padding:9px 12px;border:0;border-radius:10px;background:#eee5fa;color:#68439e;font-weight:bold;font-size:12px}
+.reject{background:#fff0f0;color:#b34b4b}
+.member{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #f0ebf5}
+.avatar{width:44px;height:44px;border-radius:15px;background:#eee5ff;display:grid;place-items:center;font-size:23px;flex-shrink:0}
+.info{flex:1;min-width:0}
+.info strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.info small{font-size:12px;color:#9388a0}
+.actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.empty{text-align:center;padding:20px;color:#978ca5;font-size:13px}
+.status{background:#f3edfc;color:#69469e;padding:12px;border-radius:12px;font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+.hidden{display:none!important}
+footer{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee8f5;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}
+footer a{text-decoration:none;color:#9389a3;text-align:center;font-size:10px}
+footer span{display:block;font-size:20px;margin-bottom:3px}
+footer a.current{color:#7954ad;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<header>
+<small>✦ WINZOLAND ✦</small>
+<h1>Meet Friends 🌙</h1>
+<p>ค้นพบเพื่อนใหม่ในจักรวาลของเรา</p>
+</header>
+
+<main>
+
+<div class="tabs">
+<button class="tab active" data-tab="random">🎲 สุ่มพบ</button>
+<button class="tab" data-tab="search">🔎 ค้นหา</button>
+<button class="tab" data-tab="friends">💌 เพื่อน</button>
+</div>
+
+<section id="random">
+<div class="panel">
+<h2>🎲 Random Encounter</h2>
+<p class="desc">สุ่มพบสมาชิกใหม่ใน Winzoland</p>
+<button class="primary" id="randomBtn">✨ สุ่มพบเพื่อน</button>
+<div id="randomResult"></div>
+</div>
+</section>
+
+<section id="search" class="hidden">
+<div class="panel">
+<h2>🔎 Search Username</h2>
+<p class="desc">ค้นหาสมาชิกด้วย Username</p>
+<input id="searchInput" placeholder="เช่น leo.moon">
+<button class="primary" id="searchBtn">ค้นหาสมาชิก</button>
+<div id="searchResults"></div>
+</div>
+</section>
+
+<section id="friends" class="hidden">
+<div class="panel">
+<h2>💌 คำขอที่ได้รับ</h2>
+<div id="incoming"><div class="empty">ยังไม่มีคำขอ</div></div>
+</div>
+
+<div class="panel">
+<h2>📨 คำขอที่ส่ง</h2>
+<div id="outgoing"><div class="empty">ยังไม่มีคำขอ</div></div>
+</div>
+
+<div class="panel">
+<h2>💜 My Friends</h2>
+<div id="friendList"><div class="empty">ยังไม่มีเพื่อน</div></div>
+</div>
+
+<button class="primary" id="refreshBtn">↻ รีเฟรชข้อมูล</button>
+</section>
+
+<div id="notice" class="status">กำลังเชื่อมต่อ Winzoland...</div>
+
+</main>
+
+<footer>
+<a href="index.html"><span>🏰</span>Home</a>
+<a href="fortune.html"><span>🔮</span>Fortune</a>
+<a href="meet.html" class="current"><span>🌙</span>Meet</a>
+<a href="chat.html"><span>💬</span>Chat</a>
+<a href="profile.html"><span>👤</span>Profile</a>
+</footer>
+
+<script>
+(async function(){
+
+const SUPABASE_URL="https://fzwevsuhmzryxqgsblfx.supabase.co";
+const SUPABASE_KEY="sb_publishable_Kuvsrx1y0rJjeuZMoBmzvA_NVdzWgpT";
+
+const $=id=>document.getElementById(id);
+let db=null;
+let me=null;
+
+function status(text){
+ $("notice").textContent=text;
+}
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function animal(z){
+ return ({
+ Aries:"🐏",Taurus:"🐂",Gemini:"🦋",
+ Cancer:"🦀",Leo:"🦁",Virgo:"🐱",
+ Libra:"🦢",Scorpio:"🦂",Sagittarius:"🐴",
+ Capricorn:"🐐",Aquarius:"🦦",Pisces:"🐠"
+ })[z]||"⭐";
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+
+  ["random","search","friends"].forEach(id=>{
+   $(id).classList.toggle("hidden",id!==btn.dataset.tab);
+  });
+
+  if(btn.dataset.tab==="friends") loadFriends();
+ });
+});
+
+// Member display
+function member(user,action="add",requestId=""){
+ let control="";
+
+ if(action==="add")
+  control=`<button class="secondary" data-action="add" data-id="${esc(user.id)}">＋ เพิ่มเพื่อน</button>`;
+
+ if(action==="request")
+  control=`
+  <button class="secondary" data-action="accept" data-id="${esc(requestId)}">✓ รับ</button>
+  <button class="secondary reject" data-action="reject" data-id="${esc(requestId)}">ปฏิเสธ</button>`;
+
+ if(action==="sent") control='<span class="secondary">รอตอบรับ</span>';
+ if(action==="friend") control='<span class="secondary">✓ เพื่อนแล้ว</span>';
+
+ return `
+ <div class="member">
+  <div class="avatar">${animal(user.zodiac)}</div>
+  <div class="info">
+   <strong>${esc(user.nickname||"Member")}</strong>
+   <small>@${esc(user.username||"")}</small>
+  </div>
+  <div class="actions">${control}</div>
+ </div>`;
+}
+
+// Initialize
+try{
+
+ if(!window.supabase?.createClient)
+  throw new Error("Supabase โหลดไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
+
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+ const {data,error}=await db.auth.getUser();
+
+ if(error) throw error;
+
+ if(!data.user){
+  status("กรุณา Login ก่อนใช้งาน Meet");
+  throw new Error("ยังไม่ได้เข้าสู่ระบบ");
+ }
+
+ me=data.user;
+ status("เชื่อมต่อสำเร็จ 💜");
+ await loadFriends();
+
+}catch(e){
+ status("ข้อผิดพลาด: "+e.message);
+ console.error(e);
+}
+
+// Random
+$("randomBtn").addEventListener("click",async()=>{
+ if(!me)return status("กรุณา Login ก่อน");
+
+ const btn=$("randomBtn");
+ btn.disabled=true;
+ btn.textContent="กำลังสุ่ม...";
+
+ try{
+  const {data,error}=await db.rpc("random_member");
+  if(error)throw error;
+
+  $("randomResult").innerHTML=data?.length
+   ? '<div class="status">✨ พบสมาชิกใหม่แล้ว</div>'+member(data[0])
+   : '<div class="empty">ยังไม่มีสมาชิกให้สุ่มพบ</div>';
+
+ }catch(e){
+  $("randomResult").innerHTML=`<div class="status">${esc(e.message)}</div>`;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="✨ สุ่มพบเพื่อน";
+ }
+});
+
+// Search
+async function search(){
+ if(!me)return status("กรุณา Login ก่อน");
+
+ const term=$("searchInput").value.trim().replace(/^@/,"");
+ const box=$("searchResults");
+
+ if(term.length<2){
+  box.innerHTML='<div class="empty">กรุณาพิมพ์อย่างน้อย 2 ตัวอักษร</div>';
+  return;
+ }
+
+ box.innerHTML='<div class="empty">กำลังค้นหา...</div>';
+
+ try{
+  const {data,error}=await db.rpc("search_members",{search_term:term});
+  if(error)throw error;
+
+  box.innerHTML=data?.length
+   ?data.map(u=>member(u)).join("")
+   :'<div class="empty">ไม่พบสมาชิก</div>';
+
+ }catch(e){
+  box.innerHTML=`<div class="status">${esc(e.message)}</div>`;
+ }
+}
+
+$("searchBtn").addEventListener("click",search);
+$("searchInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")search();
+});
+
+// Actions
+document.addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-action]");
+ if(!btn)return;
+ if(!me)return status("กรุณา Login ก่อน");
+
+ const action=btn.dataset.action;
+ const id=btn.dataset.id;
+
+ if(action==="add"){
+  btn.disabled=true;
+  try{
+   const {data,error}=await db.rpc("send_friend_request",{target_user:id});
+   if(error)throw error;
+
+   const texts={
+    sent:"ส่งคำขอเป็นเพื่อนแล้ว 💌",
+    already_sent:"ส่งคำขอไปแล้ว",
+    already_friends:"เป็นเพื่อนกันอยู่แล้ว",
+    request_received:"คนนี้ส่งคำขอถึงคุณแล้ว"
+   };
+
+   alert(texts[data]||data);
+   btn.textContent=data==="sent"?"ส่งแล้ว ✓":"เพิ่มเพื่อน";
+   await loadFriends();
+
+  }catch(err){
+   alert(err.message);
+   btn.disabled=false;
+  }
+ }
+
+ if(action==="accept"||action==="reject"){
+  btn.disabled=true;
+  try{
+   const decision=action==="accept"?"accepted":"rejected";
+
+   const {data,error}=await db.rpc("respond_friend_request",{
+    request_id:id,
+    decision:decision
+   });
+
+   if(error)throw error;
+
+   alert(decision==="accepted"?"เพิ่มเพื่อนสำเร็จ 💜":"ปฏิเสธคำขอแล้ว");
+   await loadFriends();
+
+  }catch(err){
+   alert(err.message);
+   btn.disabled=false;
+  }
+ }
+});
+
+// Load friend lists
+async function loadFriends(){
+ if(!db||!me)return;
+
+ $("incoming").innerHTML='<div class="empty">กำลังโหลด...</div>';
+ $("outgoing").innerHTML='<div class="empty">กำลังโหลด...</div>';
+ $("friendList").innerHTML='<div class="empty">กำลังโหลด...</div>';
+
+ try{
+  const {data,error}=await db.from("friend_requests")
+   .select("id,sender_id,receiver_id,status")
+   .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  let incoming="",outgoing="",friends="";
+
+  for(const r of data||[]){
+   const other=r.sender_id===me.id?r.receiver_id:r.sender_id;
+
+   const {data:user,error:profileError}=await db.from("profiles")
+    .select("id,nickname,username,zodiac")
+    .eq("id",other).maybeSingle();
+
+   if(profileError||!user)continue;
+
+   if(r.status==="pending"&&r.receiver_id===me.id)
+    incoming+=member(user,"request",r.id);
+
+   if(r.status==="pending"&&r.sender_id===me.id)
+    outgoing+=member(user,"sent");
+
+   if(r.status==="accepted")
+    friends+=member(user,"friend");
+  }
+
+  $("incoming").innerHTML=incoming||'<div class="empty">ยังไม่มีคำขอ 💌</div>';
+  $("outgoing").innerHTML=outgoing||'<div class="empty">ยังไม่มีคำขอที่ส่ง</div>';
+  $("friendList").innerHTML=friends||'<div class="empty">ยังไม่มีเพื่อน 💜</div>';
+
+ }catch(e){
+  $("incoming").innerHTML=`<div class="status">${esc(e.message)}</div>`;
+  $("outgoing").innerHTML="";
+  $("friendList").innerHTML="";
+ }
+}
+
+$("refreshBtn").addEventListener("click",loadFriends);
+
+})();
+</script>
+</body>
+</html>
