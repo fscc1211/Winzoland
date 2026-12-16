@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F4FF">
+<title>Tower Builder | Winzoland</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --purple:#8069a5;
+  --dark:#594775;
+  --lavender:#f0e8fb;
+  --gold:#d8b66f;
+}
+
+body{
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(180deg,#faf7ff,#fffaf1);
+  color:var(--dark);
+  overflow-x:hidden;
+  padding-bottom:25px;
+}
+
+button{font:inherit;cursor:pointer}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 20px;
+}
+
+.back{
+  text-decoration:none;
+  color:var(--purple);
+  font-weight:700;
+  font-size:14px;
+}
+
+.logo{
+  font-weight:800;
+  color:var(--dark);
+  font-size:18px;
+}
+
+.container{
+  width:min(100% - 28px,500px);
+  margin:auto;
+}
+
+.intro{
+  text-align:center;
+  padding:12px 0 18px;
+}
+
+.intro h1{
+  font-size:27px;
+  color:var(--dark);
+}
+
+.intro p{
+  margin-top:6px;
+  color:#9a8da9;
+  font-size:12px;
+}
+
+.level-card{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  background:white;
+  border:1px solid #eee6f6;
+  padding:14px;
+  border-radius:20px;
+  box-shadow:0 5px 20px #6650800d;
+  margin-bottom:15px;
+}
+
+.level-icon{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  background:var(--lavender);
+  display:grid;
+  place-items:center;
+  font-size:25px;
+}
+
+.level-info{flex:1;min-width:0}
+
+.level-top{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:13px;
+  font-weight:800;
+}
+
+.level-name{color:var(--purple)}
+
+.xp-track{
+  height:8px;
+  background:#eee8f5;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:9px;
+}
+
+.xp-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#a98bc8,#e1bd79);
+  border-radius:20px;
+  transition:width .3s;
+}
+
+.xp-caption{
+  margin-top:5px;
+  font-size:10px;
+  color:#a398ae;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-bottom:14px;
+}
+
+.stat{
+  padding:12px 5px;
+  background:white;
+  border:1px solid #eee6f6;
+  border-radius:16px;
+  text-align:center;
+}
+
+.stat strong{
+  display:block;
+  color:var(--purple);
+  font-size:20px;
+}
+
+.stat span{
+  display:block;
+  color:#a398ae;
+  font-size:10px;
+  margin-top:3px;
+}
+
+.game-box{
+  position:relative;
+  overflow:hidden;
+  border-radius:23px;
+  border:1px solid #e9e0f2;
+  background:linear-gradient(#c8d8e8 0%,#e9e6df 65%,#d7c39f 100%);
+  box-shadow:0 10px 30px #5c47751a;
+}
+
+canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  touch-action:manipulation;
+}
+
+.game-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+  background:#ffffffb8;
+  backdrop-filter:blur(5px);
+}
+
+.game-overlay[hidden]{display:none}
+
+.overlay-icon{font-size:55px}
+
+.game-overlay h2{
+  margin-top:10px;
+  font-size:23px;
+  color:var(--dark);
+}
+
+.game-overlay p{
+  margin-top:7px;
+  max-width:260px;
+  color:#8f829d;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.primary-btn{
+  margin-top:19px;
+  border:0;
+  border-radius:30px;
+  padding:13px 27px;
+  background:linear-gradient(135deg,#967ab5,#745c96);
+  color:white;
+  font-weight:800;
+  box-shadow:0 5px 15px #8069a533;
+}
+
+.secondary-btn{
+  margin-top:10px;
+  border:1px solid #e5dced;
+  border-radius:30px;
+  padding:11px 22px;
+  background:white;
+  color:var(--purple);
+  font-weight:700;
+}
+
+.hint{
+  text-align:center;
+  color:#a397ae;
+  font-size:11px;
+  margin:13px 0 17px;
+}
+
+.action-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.action-row button{
+  padding:13px;
+  border:1px solid #e9e0f2;
+  border-radius:15px;
+  background:white;
+  color:var(--purple);
+  font-weight:700;
+}
+
+.action-row button:active,
+.primary-btn:active{
+  transform:scale(.97);
+}
+
+.notice{
+  margin-top:18px;
+  text-align:center;
+  color:#b0a5b9;
+  font-size:10px;
+  line-height:1.7;
+}
+
+@media(min-width:600px){
+  .container{width:min(100% - 40px,460px)}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="index.html" class="back">← Home</a>
+  <div class="logo">✦ Winzoland</div>
+  <div style="width:48px"></div>
+</header>
+
+<main class="container">
+
+  <section class="intro">
+    <h1>🏗️ Tower Builder</h1>
+    <p>Build your own tower and reach for the stars.</p>
+  </section>
+
+  <section class="level-card">
+    <div class="level-icon">🏰</div>
+    <div class="level-info">
+      <div class="level-top">
+        <span id="levelLabel">LV.1 · Beginner</span>
+        <span id="xpLabel">0 XP</span>
+      </div>
+      <div class="xp-track">
+        <div class="xp-bar" id="xpBar"></div>
+      </div>
+      <div class="xp-caption" id="xpCaption">0 / 100 XP to next level</div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <strong id="score">0</strong>
+      <span>ชั้นปัจจุบัน</span>
+    </div>
+    <div class="stat">
+      <strong id="best">0</strong>
+      <span>สูงสุด</span>
+    </div>
+    <div class="stat">
+      <strong id="totalXp">0</strong>
+      <span>XP รวม</span>
+    </div>
+  </section>
+
+  <section class="game-box">
+    <canvas id="game" width="400" height="540"></canvas>
+
+    <div class="game-overlay" id="overlay">
+      <div class="overlay-icon">🏗️</div>
+      <h2 id="overlayTitle">Ready to Build?</h2>
+      <p id="overlayText">
+        แตะหน้าจอเพื่อปล่อยชั้นตึก วางให้ตรงและสร้างตึกให้สูงที่สุด!
+      </p>
+      <button class="primary-btn" id="startBtn">เริ่มสร้างตึก ✨</button>
+    </div>
+  </section>
+
+  <p class="hint">👆 แตะหน้าจอหรือปุ่มด้านล่างเพื่อปล่อยชั้นตึก</p>
+
+  <div class="action-row">
+    <button id="dropBtn">🏗️ ปล่อยชั้นตึก</button>
+    <button id="restartBtn">↻ เริ่มใหม่</button>
+  </div>
+
+  <div class="notice">
+    Winzoland Tower Builder<br>
+    Build higher. Grow your level. ✦
+  </div>
+
+</main>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = "winzoland_tower_game_v1";
+
+let saved = {};
+try{
+  saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+}catch(e){
+  saved = {};
+}
+
+let xp = Number(saved.xp) || 0;
+let best = Number(saved.best) || 0;
+let score = 0;
+let running = false;
+let gameOver = false;
+let blocks = [];
+let movingBlock = null;
+let direction = 1;
+let speed = 2.5;
+let cameraY = 0;
+let animationId = null;
+
+const baseWidth = 150;
+const blockHeight = 25;
+const groundY = 475;
+
+const levels = [
+  {name:"Beginner",xp:0},
+  {name:"Builder",xp:100},
+  {name:"Architect",xp:300},
+  {name:"Engineer",xp:700},
+  {name:"Master Builder",xp:1500},
+  {name:"Tower Legend",xp:3000}
+];
+
+function getLevel(){
+  let level = 1;
+  for(let i=0;i<levels.length;i++){
+    if(xp >= levels[i].xp) level = i+1;
+  }
+  return level;
+}
+
+function getLevelData(){
+  const level = getLevel();
+  const current = levels[Math.min(level-1,levels.length-1)];
+  const next = levels[level] || null;
+  return {level,current,next};
+}
+
+function saveData(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({
+    xp,
+    best
+  }));
+}
+
+function updateUI(){
+  const data = getLevelData();
+  const currentXp = xp-data.current.xp;
+  const required = data.next
+    ? data.next.xp-data.current.xp
+    : 0;
+
+  $("levelLabel").textContent =
+    "LV."+data.level+" · "+data.current.name;
+
+  $("xpLabel").textContent = xp+" XP";
+  $("totalXp").textContent = xp;
+  $("best").textContent = best;
+
+  if(data.next){
+    $("xpBar").style.width =
+      Math.min(100,currentXp/required*100)+"%";
+    $("xpCaption").textContent =
+      currentXp+" / "+required+" XP to next level";
+  }else{
+    $("xpBar").style.width = "100%";
+    $("xpCaption").textContent = "Maximum displayed level reached!";
+  }
+}
+
+function roundedRect(x,y,w,h,r,color){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  ctx.fill();
+}
+
+function drawBackground(){
+  const gradient = ctx.createLinearGradient(0,0,0,540);
+  gradient.addColorStop(0,"#c8d9e9");
+  gradient.addColorStop(.7,"#e8e4d8");
+  gradient.addColorStop(1,"#c9b18b");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,400,540);
+
+  // Clouds
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  for(let i=0;i<4;i++){
+    const x = (i*125+25)%420;
+    const y = 65+(i%2)*75;
+    ctx.beginPath();
+    ctx.arc(x,y,18,0,Math.PI*2);
+    ctx.arc(x+19,y-8,22,0,Math.PI*2);
+    ctx.arc(x+42,y,16,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Distant buildings
+  for(let i=0;i<6;i++){
+    const x=i*75-20;
+    const h=100+(i%3)*55;
+    ctx.fillStyle="rgba(125,139,145,.18)";
+    ctx.fillRect(x,groundY-h,48,h);
+    ctx.fillStyle="rgba(255,255,255,.3)";
+    for(let j=0;j<3;j++){
+      ctx.fillRect(x+9,groundY-h+15+j*25,9,12);
+      ctx.fillRect(x+27,groundY-h+15+j*25,9,12);
+    }
+  }
+
+  ctx.fillStyle="#b99d72";
+  ctx.fillRect(0,groundY,400,65);
+}
+
+function drawBlock(block){
+  const x=block.x;
+  const y=block.y;
+  const w=block.w;
+  const h=blockHeight;
+
+  // Shadow
+  ctx.fillStyle="rgba(64,49,73,.12)";
+  ctx.fillRect(x+5,y+h,w,h*.25);
+
+  // Main wall
+  roundedRect(x,y,w,h,3,"#c78c36");
+
+  ctx.fillStyle="#e6ad4c";
+  ctx.fillRect(x+3,y+3,w-6,h-6);
+
+  // Roof
+  ctx.fillStyle="#8c5b2b";
+  ctx.fillRect(x,y,w,4);
+
+  // Windows
+  const windowWidth=Math.max(8,Math.min(20,(w-18)/3));
+  const count=Math.max(1,Math.floor(w/(windowWidth+12)));
+  const gap=(w-count*windowWidth)/(count+1);
+
+  for(let i=0;i<count;i++){
+    const wx=x+gap+(windowWidth+gap)*i;
+    ctx.fillStyle="#624a50";
+    ctx.fillRect(wx,y+6,windowWidth,h-10);
+    ctx.fillStyle="#9cc8d7";
+    ctx.fillRect(wx+3,y+9,windowWidth-6,h-16);
+    ctx.fillStyle="rgba(255,255,255,.65)";
+    ctx.fillRect(wx+4,y+10,2,h-18);
+  }
+
+  // Side
+  ctx.fillStyle="#8c5b2b";
+  ctx.fillRect(x+w-4,y+4,4,h-4);
+}
+
+function draw(){
+  ctx.clearRect(0,0,400,540);
+  drawBackground();
+
+  const visibleBlocks=blocks.filter(b=>b.y+cameraY>-20);
+
+  visibleBlocks.forEach(b=>{
+    drawBlock({...b,y:b.y+cameraY});
+  });
+
+  if(movingBlock){
+    drawBlock({...movingBlock,y:movingBlock.y+cameraY});
+  }
+
+  // Floor line
+  ctx.fillStyle="rgba(255,255,255,.5)";
+  ctx.fillRect(0,groundY+cameraY,400,3);
+
+  ctx.fillStyle="#fff";
+  ctx.font="bold 16px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("FLOOR "+score,200,28);
+
+  ctx.fillStyle="rgba(255,255,255,.7)";
+  ctx.font="11px sans-serif";
+  ctx.fillText("WINZOLAND",200,50);
+}
+
+function createMovingBlock(){
+  const previous=blocks[blocks.length-1];
+  movingBlock={
+    x:direction===1 ? 0 : 400-previous.w,
+    y:previous.y-blockHeight,
+    w:previous.w
+  };
+}
+
+function startGame(){
+  if(animationId) cancelAnimationFrame(animationId);
+
+  score=0;
+  speed=2.5;
+  direction=1;
+  cameraY=0;
+  running=true;
+  gameOver=false;
+
+  blocks=[{
+    x:(400-baseWidth)/2,
+    y:groundY,
+    w:baseWidth
+  }];
+
+  createMovingBlock();
+  $("score").textContent=score;
+  $("overlay").hidden=true;
+  draw();
+  animate();
+}
+
+function animate(){
+  if(!running)return;
+
+  movingBlock.x+=speed*direction;
+
+  if(movingBlock.x+movingBlock.w>=400){
+    movingBlock.x=400-movingBlock.w;
+    direction=-1;
+  }
+
+  if(movingBlock.x<=0){
+    movingBlock.x=0;
+    direction=1;
+  }
+
+  draw();
+  animationId=requestAnimationFrame(animate);
+}
+
+function dropBlock(){
+  if(!running || !movingBlock)return;
+
+  const previous=blocks[blocks.length-1];
+
+  const left=Math.max(movingBlock.x,previous.x);
+  const right=Math.min(
+    movingBlock.x+movingBlock.w,
+    previous.x+previous.w
+  );
+
+  const overlap=right-left;
+
+  if(overlap<=3){
+    endGame();
+    return;
+  }
+
+  const difference=Math.abs(movingBlock.x-previous.x);
+  const perfect=difference<5;
+
+  const newBlock={
+    x:left,
+    y:movingBlock.y,
+    w:overlap
+  };
+
+  blocks.push(newBlock);
+  movingBlock=null;
+
+  score++;
+  $("score").textContent=score;
+
+  const earned=perfect?15:10;
+  const oldLevel=getLevel();
+
+  xp+=earned;
+  best=Math.max(best,score);
+  saveData();
+  updateUI();
+
+  if(getLevel()>oldLevel){
+    showMessage(
+      "Level Up! ✨",
+      "ยินดีด้วย! คุณเลื่อนเป็น LV."+getLevel()
+    );
+    return;
+  }
+
+  if(score%5===0){
+    speed=Math.min(speed+.35,6);
+  }
+
+  if(blocks.length>12){
+    cameraY+=blockHeight;
+  }
+
+  createMovingBlock();
+  draw();
+}
+
+function endGame(){
+  running=false;
+  gameOver=true;
+  movingBlock=null;
+
+  if(animationId)cancelAnimationFrame(animationId);
+
+  saveData();
+  updateUI();
+  draw();
+
+  $("overlayTitle").textContent="Tower Complete!";
+  $("overlayText").textContent=
+    "คุณสร้างได้ "+score+" ชั้น และมี XP รวม "+xp+" XP";
+
+  $("startBtn").textContent="เล่นอีกครั้ง ✨";
+  $("overlay").hidden=false;
+}
+
+function showMessage(title,message){
+  running=false;
+  $("overlayTitle").textContent=title;
+  $("overlayText").textContent=message;
+  $("startBtn").textContent="เล่นต่อ ✨";
+  $("overlay").hidden=false;
+}
+
+$("startBtn").addEventListener("click",()=>{
+  if(gameOver || !running)startGame();
+});
+
+$("restartBtn").addEventListener("click",startGame);
+
+$("dropBtn").addEventListener("click",dropBlock);
+
+canvas.addEventListener("pointerdown",event=>{
+  if(running){
+    dropBlock();
+  }
+});
+
+document.addEventListener("keydown",event=>{
+  if(event.code==="Space" && running){
+    event.preventDefault();
+    dropBlock();
+  }
+});
+
+updateUI();
+draw();
+</script>
+
+</body>
+</html>
